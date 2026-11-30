@@ -100,7 +100,7 @@ namespace RestServiceAndelEnergi.Controllers
         // needs to notify if the specified parameters are violated when inserting
         // needs to notify if the object was accepted
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        //[ValidateAntiForgeryToken]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public ActionResult<DataQualityError> Create([FromBody] DataQualityError dataQualityError)
@@ -114,7 +114,7 @@ namespace RestServiceAndelEnergi.Controllers
         }
 
         //[HttpPost]
-        //[ValidateAntiForgeryToken]
+        ////[ValidateAntiForgeryToken]
         //[ProducesResponseType(StatusCodes.Status200OK)]
         //[ProducesResponseType(StatusCodes.Status404NotFound)]
         //public ActionResult<DataQualityError> Delete(int id)
