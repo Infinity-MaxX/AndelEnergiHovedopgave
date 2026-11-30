@@ -1,9 +1,9 @@
+//import getSeverityText from "./ToolSeverityText";
+
+import DataQualityErrorCard from "./DataQualityErrorCard";
 
 function RegistratedQualityError({ errors })
 {
-
-    console.log('Errors sendt til komponenten:');
-    console.log(errors);
 
     const errorGroupesByMonth = errors.reduce(
 
@@ -29,28 +29,20 @@ function RegistratedQualityError({ errors })
         {}
 
     );
-
-    console.log('Resultat af grupperingen:');
-    console.log(errorGroupesByMonth);
-
     return (
     <div>
-
         <h1>Quality Errors</h1>
 
         {Object.entries(errorGroupesByMonth).map(
             ([groupName, errorsInGroup]) => (
 
-                <div key={groupName}>
+                <div key={groupName} className="month_group">
 
                     <h2>{groupName}</h2>
 
                     {errorsInGroup.map(error => (
-
-                        <div key={error.Id}>
-                            <p>{error.ErrorType}</p>
-                            <p>{error.Date}</p>
-                        </div>
+                        <DataQualityErrorCard key={error.Id} error={error}>  
+                        </DataQualityErrorCard>
 
                     ))}
 
