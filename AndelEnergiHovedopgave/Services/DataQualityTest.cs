@@ -14,6 +14,10 @@ namespace AndelEnergiHovedopgave.Services
     /// </summary>
     public class DataQualityTest : IDataQualityTest
     {
+        #region Connection string
+        private string _connectionString = Secret.TestConnectionString;
+        #endregion
+
         // Notes: Consistency is important when there are multiple data sources,
         // as it ensures that the data is consistent across all sources. However,
         // since this project only has ONE data source, it becomes UNNECESSARY
@@ -49,11 +53,25 @@ namespace AndelEnergiHovedopgave.Services
         // the system. If the CustomerType is neither or both, then it is invalid.
 
         #region Instance Field
-        private DataQualityError _dataQualityError;
+        private CustomerEvent _customerEvent;
         private List<CustomerEvent> _customerEvents;
+        private DataQualityError _dataQualityError;
+        private List<DataQualityError> _dataQualityFailures;
         #endregion
 
         #region Methods
+        // accept month limit
+        // will be used for DataFreshness, Outlier (especially), and Validity
+        // will need to be used to delete DataQualityErrors that exceed 12 month age limit
+        // EPIPHANY! The "first day of the month" is irrelevant! DateTime is set to 1 for
+        // convenience so there is no loss of data in the pipeline!
+        // the number of months defines the age limit!
+        public int AgeLimit()
+        {
+            int monthlyLimit = 1;
+            return monthlyLimit;
+        }
+
         /// <summary>
         /// Timelessness test, checks the freshness of the data, keeping it up to
         /// date.
@@ -61,9 +79,26 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="customerEvents"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public List<CustomerEvent> DataFreshness(DataQualityError customerEvents)
+        public virtual List<CustomerEvent> DataFreshness(DataQualityError customerEvents)
         {
-            throw new NotImplementedException();
+            // spørgsmålet er: Er dataen PRÆCIS én måned gammel, eller er det okay, hvis det
+            // er MERE end én måned gammel?
+            // data kan komme ind på forskellige tidspunkter, og kan endda komme sent i måneden
+            // især hvis der er en kampagne igang. så, hvis ny data er registreret d. 17/12, så
+            // bliver datoen sat til d. 1/12
+
+            // what is the age limit? hvor gammelt må dataen MAX være. Den må max være 1 måned
+            // gammel
+            CustomerEventService customerEvent = new CustomerEventService(_connectionString);
+            _customerEvents = customerEvent.GetAll();
+
+            // don't use DateTime.Today or DateTime.Now are not future proof as it will only
+            // work once a month. if tests are once a month, then DateTime.Month could work?
+
+            // principle, pseudo code
+            //var month = DateTime.Month - 1;
+
+            return _customerEvents;
         }
         
         /// <summary>
