@@ -2,6 +2,7 @@
 using AndelEnergiHovedopgave.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Cryptography;
 
 namespace RestServiceAndelEnergi.Controllers
 {
@@ -95,6 +96,33 @@ namespace RestServiceAndelEnergi.Controllers
             if (content == 0) return NoContent();
             return content;
         }
+
+        // needs to notify if the specified parameters are violated when inserting
+        // needs to notify if the object was accepted
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public ActionResult<DataQualityError> Create([FromBody] DataQualityError dataQualityError)
+        {
+            // custom validation check
+            if (!IsValid(dataQualityError)) return BadRequest();
+
+            var insertedObject = _db.Insert(dataQualityError);
+            string uri = Url.RouteUrl(RouteData.Values) + "/" + insertedObject;
+            return Created(uri, insertedObject);
+        }
+
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //[ProducesResponseType(StatusCodes.Status200OK)]
+        //[ProducesResponseType(StatusCodes.Status404NotFound)]
+        //public ActionResult<DataQualityError> Delete(int id)
+        //{
+        //    var delete = _db.Delete(id);
+        //    if (delete == null) return NotFound();
+        //    else return Ok(delete);
+        //}
         #endregion
         // GET: DataQualityErrorController
         //public ActionResult Index()

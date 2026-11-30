@@ -129,6 +129,7 @@ namespace RestServiceAndelEnergi.Controllers
         // needs to notify if the specified parameters are violated when inserting
         // needs to notify if the object was accepted
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public ActionResult<CustomerEvent> Create([FromBody] CustomerEvent customerEvent)
