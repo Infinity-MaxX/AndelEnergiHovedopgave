@@ -1,5 +1,3 @@
-//import getSeverityText from "./ToolSeverityText";
-
 import DataQualityErrorCard from "./DataQualityErrorCard";
 
 function RegistratedQualityError({ errors })
@@ -37,17 +35,14 @@ function RegistratedQualityError({ errors })
             ([groupName, errorsInGroup]) => (
 
                 <div key={groupName} className="month_group">
-
                     <h2>{groupName}</h2>
 
                     {errorsInGroup.map(error => (
                         <DataQualityErrorCard key={error.Id} error={error}>  
                         </DataQualityErrorCard>
-
                     ))}
 
                 </div>
-
             )
         )}
 

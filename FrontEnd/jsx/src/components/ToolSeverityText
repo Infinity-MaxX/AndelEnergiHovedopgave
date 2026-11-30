@@ -1,18 +1,17 @@
 //This tool translates the severity id, into a category
 
-function getSeverityText(severityId: number)
+function getSeverityText(severityId:number)
 {
-
     switch (severityId)
     {
         case 1:
-            return 'Low';
+            return 'High';
 
         case 2:
             return 'Medium';
 
         case 3:
-            return 'High';
+            return 'Low';
 
         default:
             return 'Unknown';

@@ -1,3 +1,5 @@
+import getSeverityText from "./ToolSeverityText";
+
 function ErrorCard({ error })
 {
     return(
@@ -10,7 +12,7 @@ function ErrorCard({ error })
                 {error.RegistrationDate}
             </span>
             <span>
-                severity:
+                severity: {getSeverityText(error.ErrorSeverity)}
             </span>
         </div>
     </div>
