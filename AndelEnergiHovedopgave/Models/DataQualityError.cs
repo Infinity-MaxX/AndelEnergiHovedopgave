@@ -19,6 +19,18 @@ namespace AndelEnergiHovedopgave.Models
         public DataQualityError() { }
 
         // parameterized constructor
+        public DataQualityError(DateTime registrationDate, int errorSeverity)
+        {
+            RegistrationDate = registrationDate;
+            ErrorSeverity = errorSeverity;
+        }
+        public DataQualityError(DateTime registrationDate, int errorSeverity, string errorType)
+        {
+            RegistrationDate = registrationDate;
+            ErrorSeverity = errorSeverity;
+            ErrorType = errorType;
+        }
+
         public DataQualityError(DateTime registrationDate, int customerEventId, int errorSeverity, string errorType)
         {
             RegistrationDate = registrationDate;

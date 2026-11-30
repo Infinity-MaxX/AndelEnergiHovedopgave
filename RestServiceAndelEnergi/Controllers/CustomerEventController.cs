@@ -20,7 +20,7 @@ namespace RestServiceAndelEnergi.Controllers
         }
         #endregion
 
-        #region Helper methods
+        #region Helpers
         /// <summary>
         /// Checks query results and returns the corresponding HTTP action result.
         /// </summary>
@@ -49,7 +49,7 @@ namespace RestServiceAndelEnergi.Controllers
         }
         #endregion
 
-        #region CRUD methods
+        #region CRUD
         // No Put or Delete functionality needed for REST services. CustomerEvent is a
         // statistical thing. this is a business rule.
         [HttpGet]
@@ -72,7 +72,7 @@ namespace RestServiceAndelEnergi.Controllers
             else return Ok(content);
         }
 
-        [HttpGet("customertype/{customerType}")]
+        [HttpGet("customer_type/{customerType}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -81,7 +81,7 @@ namespace RestServiceAndelEnergi.Controllers
             return CheckContent(() => _db.GetByCustomerType(customerType));
         }
 
-        [HttpGet("eventtype/{eventType}")]
+        [HttpGet("event_type/{eventType}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -99,6 +99,15 @@ namespace RestServiceAndelEnergi.Controllers
             return CheckContent(() => _db.GetByDate(month));
         }
 
+        [HttpGet("product_area/{productArea}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult<IEnumerable<CustomerEvent>> GetByProductArea(string product)
+        {
+            return CheckContent(() => _db.GetByProductArea(product));
+        }
+
         [HttpGet("reason/{reason}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -108,7 +117,7 @@ namespace RestServiceAndelEnergi.Controllers
             return CheckContent(() => _db.GetByReason(reason));
         }
 
-        [HttpGet("saleschannel/{salesChannel}")]
+        [HttpGet("sales_channel/{salesChannel}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

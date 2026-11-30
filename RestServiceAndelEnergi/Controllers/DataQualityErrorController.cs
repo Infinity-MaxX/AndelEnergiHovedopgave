@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AndelEnergiHovedopgave.Interfaces;
+using AndelEnergiHovedopgave.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace RestServiceAndelEnergi.Controllers
@@ -7,6 +9,82 @@ namespace RestServiceAndelEnergi.Controllers
     [ApiController]
     public class DataQualityErrorController : Controller
     {
+        #region Database instance
+        private IDataQualityErrorService _db;
+        #endregion
+
+        #region Dependency injection
+        public DataQualityErrorController(IDataQualityErrorService db)
+        {
+            _db = db;
+        }
+        #endregion
+
+        #region Helpers
+        /// <summary>
+        /// Checks query results and returns the corresponding HTTP action result.
+        /// </summary>
+        /// <param name="query">The function that retrieves the data quality errors.</param>
+        /// <returns>A not-found result for null results, a no-content result for empty results,
+        /// or an OK result containing the customer events.</returns>
+        // I call on Func because I want to pass a function that returns IEnumerable<DataQualityError>
+        // as a parameter, rather than the result of the function itself.
+        private ActionResult<IEnumerable<DataQualityError>> CheckContent(Func<IEnumerable<DataQualityError>> query)
+        {
+            var content = query();
+            if (content is null) return NotFound();
+            if (content.Count() == 0) return NoContent();
+            else return Ok(content);
+        }
+
+        private bool IsValid(DataQualityError dataQualityError)
+        {
+            if (dataQualityError.RegistrationDate != DateTime.Today) return false;
+            if (dataQualityError.ErrorSeverity == 0) return false;
+
+            return true;
+        }
+        #endregion
+
+        #region CRUD
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public ActionResult<IEnumerable<DataQualityError>> GetAllDataQualityErrors()
+        {
+            var content = _db.GetAll();
+            if (content.Count == 0) return NoContent();
+            else return Ok(content);
+        }
+
+        [HttpGet("id/{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult<DataQualityError> Get(int id)
+        {
+            var content = _db.GetById(id);
+            if (content == null) return NotFound();
+            else return Ok(content);
+        }
+
+        [HttpGet("registration_date/{registrationDate}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult<IEnumerable<DataQualityError>> GetByDate(DateTime date)
+        {
+            return CheckContent(() => _db.GetByDate(date));
+        }
+
+        [HttpGet("error_type/{errorType}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult<IEnumerable<DataQualityError>> GetByError(string error)
+        {
+            return CheckContent(() => _db.GetByType(error));
+        }
+        #endregion
         // GET: DataQualityErrorController
         //public ActionResult Index()
         //{
