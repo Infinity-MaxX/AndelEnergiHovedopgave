@@ -275,11 +275,11 @@ namespace AndelEnergiHovedopgave.Services
                 }
                 catch (MySqlException sqlEx)
                 {
-                    throw new Exception($"Database error occurred while deleting customer type: {sqlEx.Message}");
+                    throw new Exception($"Database error occurred while deleting error type: {sqlEx.Message}");
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"An error occurred while deleting customer type: {ex.Message}");
+                    throw new Exception($"An error occurred while deleting error type: {ex.Message}");
                 }
                 finally { connection.Close(); }
             }

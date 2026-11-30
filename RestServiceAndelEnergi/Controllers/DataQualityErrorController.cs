@@ -81,18 +81,18 @@ namespace RestServiceAndelEnergi.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<IEnumerable<DataQualityError>> GetByError(string error)
+        public ActionResult<IEnumerable<DataQualityError>> GetByErrorType(string errorType)
         {
-            return CheckContent(() => _db.GetByType(error));
+            return CheckContent(() => _db.GetByType(errorType));
         }
 
-        [HttpGet("severity_count/{severityCount}")]
+        [HttpGet("severity_type_count/{severityTypeCount}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<int> GetSeverityCount(int severityType)
+        public ActionResult<int> GetSeverityCount(int severityTypeCount)
         {
-            var content = _db.GetTypeOfSeverityCount(severityType);
+            var content = _db.GetTypeOfSeverityCount(severityTypeCount);
             if (content == 0) return NoContent();
             return content;
         }
