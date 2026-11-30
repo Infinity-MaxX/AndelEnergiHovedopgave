@@ -25,16 +25,16 @@ namespace AndelEnergiHovedopgave.Services
         private string dataQualityErrorExistsSQL =  "SELECT COUNT(*) FROM DataQualityError " +
                                                     "WHERE RegistrationDate = @RegistrationDate " +
                                                     "AND CustomerEventId = @CustomerEventId " +
-                                                    "AND SeverityId = @ErrorSeverity " +
+                                                    "AND SeverityId = @SeverityId " +
                                                     "AND ErrorType = @ErrorType";
         private string deleteSQL        =   "DELETE FROM DataQualityError WHERE Id = @Id";
         private string getAllSQL        =   "SELECT * FROM DataQualityError";
-        private string getSeverityCount =   "SELECT COUNT(*) FROM DataQualityError WHERE SeverityId = @ErrorSeverity";
+        private string getSeverityCount =   "SELECT COUNT(*) FROM DataQualityError WHERE SeverityId = @SeverityId";
         private string getByDateSQL     =   "SELECT * FROM DataQualityError WHERE RegistrationDate = @RegistrationDate";
         private string getByIdSQL       =   "SELECT * FROM DataQualityError WHERE Id = @Id";
         private string getByTypeSQL     =   "SELECT * FROM DataQualityError WHERE ErrorType = @ErrorType";
         private string insertSQL        =   "INSERT INTO DataQualityError(RegistrationDate, CustomerEventId, SeverityId, ErrorType) " +
-                                            "VALUES(@RegistrationDate, @CustomerEventId, @ErrorSeverity, @ErrorType)";
+                                            "VALUES(@RegistrationDate, @CustomerEventId, @SeverityId, @ErrorType)";
         #endregion
 
         #region Constructor
@@ -63,7 +63,7 @@ namespace AndelEnergiHovedopgave.Services
                     MySqlCommand command = new MySqlCommand(dataQualityErrorExistsSQL, connection);
                     command.Parameters.AddWithValue("@RegistrationDate", dataQualityError.RegistrationDate);
                     command.Parameters.AddWithValue("@CustomerEventId", dataQualityError.CustomerEventId);
-                    command.Parameters.AddWithValue("@ErrorSeverity", dataQualityError.ErrorSeverity);
+                    command.Parameters.AddWithValue("@SeverityId", dataQualityError.SeverityId);
                     command.Parameters.AddWithValue("@ErrorType", dataQualityError.ErrorType);
                     connection.Open();
 
@@ -104,11 +104,11 @@ namespace AndelEnergiHovedopgave.Services
                 }
                 catch(MySqlException sqlEx)
                 {
-                    throw new Exception($"Database error occurred while deleting customer type: {sqlEx.Message}");
+                    throw new Exception($"Database error occurred while attempting to delete data quality error: {sqlEx.Message}");
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"An error occurred while deleting customer type: {ex.Message}");
+                    throw new Exception($"An error occurred while attempting to delete data quality error: {ex.Message}");
                 }
                 finally { connection.Close(); }
             }
@@ -130,20 +130,20 @@ namespace AndelEnergiHovedopgave.Services
                         int id = reader.GetInt32(0);
                         DateTime registrationDate = reader.GetDateTime(1);
                         int customerEventId = reader.GetInt32(2);
-                        int errorSeverity = reader.GetInt32(3);
+                        int severityId = reader.GetInt32(3);
                         string errorType = reader.GetString(4);
-                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, errorSeverity, errorType);
+                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, severityId, errorType);
                         errors.Add(error);
                     }
                     reader.Close();
                 }
                 catch (MySqlException sqlEx)
                 {
-                    throw new Exception($"Database error occurred while deleting customer type: {sqlEx.Message}");
+                    throw new Exception($"Database error occurred while trying to get data quality errors: {sqlEx.Message}");
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"An error occurred while deleting customer type: {ex.Message}");
+                    throw new Exception($"An error occurred while trying to get data quality errors: {ex.Message}");
                 }
                 finally { connection.Close(); }
             }
@@ -167,20 +167,20 @@ namespace AndelEnergiHovedopgave.Services
                         int id = reader.GetInt32(0);
                         DateTime registrationDate = reader.GetDateTime(1);
                         int customerEventId = reader.GetInt32(2);
-                        int errorSeverity = reader.GetInt32(3);
+                        int severityId = reader.GetInt32(3);
                         string errorType = reader.GetString(4);
-                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, errorSeverity, errorType);
+                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, severityId, errorType);
                         errorsByDate.Add(error);
                     }
                     reader.Close();
                 }
                 catch (MySqlException sqlEx)
                 {
-                    throw new Exception($"Database error occurred while deleting customer type: {sqlEx.Message}");
+                    throw new Exception($"Database error occurred while trying to get the registration date: {sqlEx.Message}");
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"An error occurred while deleting customer type: {ex.Message}");
+                    throw new Exception($"An error occurred while trying to get the registration date: {ex.Message}");
                 }
                 finally { connection.Close(); }
             }
@@ -203,19 +203,19 @@ namespace AndelEnergiHovedopgave.Services
                     {
                         DateTime registrationDate = reader.GetDateTime(1);
                         int customerEventId = reader.GetInt32(2);
-                        int errorSeverity = reader.GetInt32(3);
+                        int severityId = reader.GetInt32(3);
                         string errorType = reader.GetString(4);
-                        error = new DataQualityError(id, registrationDate, customerEventId, errorSeverity, errorType);
+                        error = new DataQualityError(id, registrationDate, customerEventId, severityId, errorType);
                     }
                     reader.Close();
                 }
                 catch (MySqlException sqlEx)
                 {
-                    throw new Exception($"Database error occurred while deleting customer type: {sqlEx.Message}");
+                    throw new Exception($"Database error occurred while attempting to collect the ID: {sqlEx.Message}");
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"An error occurred while deleting customer type: {ex.Message}");
+                    throw new Exception($"An error occurred while attempting to collect the ID: {ex.Message}");
                 }
                 finally { connection.Close(); }
                 return error;
@@ -239,19 +239,19 @@ namespace AndelEnergiHovedopgave.Services
                         int id = reader.GetInt32(0);
                         DateTime registrationDate = reader.GetDateTime(1);
                         int customerEventId = reader.GetInt32(2);
-                        int errorSeverity = reader.GetInt32(3);
-                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, errorSeverity, type);
+                        int severityId = reader.GetInt32(3);
+                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, severityId, type);
                         errorsByType.Add(error);
                     }
                     reader.Close();
                 }
                 catch (MySqlException sqlEx)
                 {
-                    throw new Exception($"Database error occurred while deleting customer type: {sqlEx.Message}");
+                    throw new Exception($"Database error occurred while attempting to collect the error type: {sqlEx.Message}");
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"An error occurred while deleting customer type: {ex.Message}");
+                    throw new Exception($"An error occurred while attempting to collect the error type: {ex.Message}");
                 }
                 finally { connection.Close(); }
             }
@@ -265,7 +265,7 @@ namespace AndelEnergiHovedopgave.Services
                 try
                 {
                     MySqlCommand command = new MySqlCommand(getSeverityCount, connection);
-                    command.Parameters.AddWithValue("@ErrorType", severityType);
+                    command.Parameters.AddWithValue("@SeverityId", severityType);
                     connection.Open();
 
                     // because the way SQL queries work, a COUNT(*) will return an object,
@@ -275,11 +275,11 @@ namespace AndelEnergiHovedopgave.Services
                 }
                 catch (MySqlException sqlEx)
                 {
-                    throw new Exception($"Database error occurred while deleting error type: {sqlEx.Message}");
+                    throw new Exception($"Database error occurred while attempting to collect the count of the severity type: {sqlEx.Message}");
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"An error occurred while deleting error type: {ex.Message}");
+                    throw new Exception($"An error occurred while attempting to collect the count of the severity type: {ex.Message}");
                 }
                 finally { connection.Close(); }
             }
@@ -300,7 +300,7 @@ namespace AndelEnergiHovedopgave.Services
                     MySqlCommand command = new MySqlCommand(insertSQL, connection);
                     command.Parameters.AddWithValue("@RegistrationDate", error.RegistrationDate);
                     command.Parameters.AddWithValue("@CustomerEventId", error.CustomerEventId);
-                    command.Parameters.AddWithValue("@ErrorSeverity", error.ErrorSeverity);
+                    command.Parameters.AddWithValue("@SeverityId", error.SeverityId);
                     command.Parameters.AddWithValue("@ErrorType", error.ErrorType);
 
                     connection.Open();
@@ -312,11 +312,11 @@ namespace AndelEnergiHovedopgave.Services
                 }
                 catch (MySqlException sqlEx)
                 {
-                    throw new Exception($"Database error occurred while deleting customer type: {sqlEx.Message}");
+                    throw new Exception($"Database error occurred while inserting data quality error: {sqlEx.Message}");
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"An error occurred while deleting customer type: {ex.Message}");
+                    throw new Exception($"An error occurred while inserting data quality error: {ex.Message}");
                 }
                 finally { connection.Close(); }
                 return error;

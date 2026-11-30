@@ -41,7 +41,7 @@ namespace RestServiceAndelEnergi.Controllers
         private bool IsValid(DataQualityError dataQualityError)
         {
             if (dataQualityError.RegistrationDate.Date != DateTime.Today) return false;
-            if (dataQualityError.ErrorSeverity == 0) return false;
+            if (dataQualityError.SeverityId == 0) return false;
 
             return true;
         }

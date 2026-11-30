@@ -10,7 +10,7 @@ namespace AndelEnergiHovedopgave.Models
         public int Id { get; set; }
         public DateTime RegistrationDate { get; set; }
         public int CustomerEventId { get; set; }
-        public int ErrorSeverity { get; set; }
+        public int SeverityId { get; set; }
         public string ErrorType { get; set; }
         #endregion
 
@@ -19,32 +19,32 @@ namespace AndelEnergiHovedopgave.Models
         public DataQualityError() { }
 
         // parameterized constructor
-        public DataQualityError(DateTime registrationDate, int errorSeverity)
+        public DataQualityError(DateTime registrationDate, int severityId)
         {
             RegistrationDate = registrationDate;
-            ErrorSeverity = errorSeverity;
+            SeverityId = severityId;
         }
-        public DataQualityError(DateTime registrationDate, int errorSeverity, string errorType)
+        public DataQualityError(DateTime registrationDate, int severityId, string errorType)
         {
             RegistrationDate = registrationDate;
-            ErrorSeverity = errorSeverity;
+            SeverityId = severityId;
             ErrorType = errorType;
         }
 
-        public DataQualityError(DateTime registrationDate, int customerEventId, int errorSeverity, string errorType)
+        public DataQualityError(DateTime registrationDate, int customerEventId, int severityId, string errorType)
         {
             RegistrationDate = registrationDate;
             CustomerEventId = customerEventId;
-            ErrorSeverity = errorSeverity;
+            SeverityId = severityId;
             ErrorType = errorType;
         }
 
-        public DataQualityError(int id, DateTime registrationDate, int customerEventId, int errorSeverity, string errorType)
+        public DataQualityError(int id, DateTime registrationDate, int customerEventId, int severityId, string errorType)
         {
             Id = id;
             RegistrationDate = registrationDate;
             CustomerEventId = customerEventId;
-            ErrorSeverity = errorSeverity;
+            SeverityId = severityId;
             ErrorType = errorType;
         }
         #endregion
@@ -52,7 +52,7 @@ namespace AndelEnergiHovedopgave.Models
         #region Methods
         public override string ToString()
         {
-            return $"ID: {Id}. Registration Date: {RegistrationDate}. CustomerEvent: {CustomerEventId}. Severity: {ErrorSeverity}. Error Type: {ErrorType}.";
+            return $"ID: {Id}. Registration Date: {RegistrationDate}. CustomerEvent: {CustomerEventId}. Severity: {SeverityId}. Error Type: {ErrorType}.";
         }
         #endregion
     }
