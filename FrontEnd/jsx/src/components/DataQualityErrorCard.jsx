@@ -4,7 +4,7 @@ function ErrorCard({ error })
 {
     return(
     <div key={error.Id} className="error_card">
-        <div className="error_information">
+        <div className={`error_information Severity_${error.ErrorSeverity}`}>
             <span>
                 {error.ErrorType}
             </span>

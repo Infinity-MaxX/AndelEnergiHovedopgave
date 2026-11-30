@@ -29,19 +29,40 @@
 {
   margin-top: 50px;
   margin-bottom: 100px;
-}
-.error_card
-{
-  border-radius: 20px;
-  margin-bottom: 15px;
-  padding: 3px;
-  box-shadow: 10px 10px;
   text-align: left;
+  text-indent: 18px;
+} 
+.error_card {
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    color: #1f2937;
+    font-size: 16px;
 }
-.error_information
+
+.error_information {
+    display: grid;
+    grid-template-columns: 300px 180px 280px 130px;
+    align-items: center;
+    gap: 24px;
+}
+.Severity_1
 {
-  display: grid;
-  grid-template-columns: 500px 250px 50px;
-  align-items: center;
-  gap: 20px;
+  background-color: #ffe5e5;
+   border-left: 8px solid #dc2626;
+}
+.Severity_2
+{
+    background-color: #fff4db;
+    border-left: 8px solid #f59e0b;
+}
+.Severity_3
+{
+    background-color: #d1e4fa;
+    border-left: 8px solid #9dc6f6;
+}
+.button
+{
+  border-radius: 800px;
 }

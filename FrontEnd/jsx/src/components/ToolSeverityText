@@ -1,6 +1,6 @@
 //This tool translates the severity id, into a category
 
-function getSeverityText(severityId:number)
+function getSeverityText(severityId)
 {
     switch (severityId)
     {
