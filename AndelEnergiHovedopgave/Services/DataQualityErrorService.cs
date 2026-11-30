@@ -27,13 +27,14 @@ namespace AndelEnergiHovedopgave.Services
                                                     "AND CustomerEventId = @CustomerEventId " +
                                                     "AND SeverityId = @ErrorSeverity " +
                                                     "AND ErrorType = @ErrorType";
-        private string deleteSQL    =   "DELETE FROM DataQualityError WHERE Id = @Id";
-        private string getAllSQL    =   "SELECT * FROM DataQualityError";
-        private string getByDateSQL =   "SELECT * FROM DataQualityError WHERE RegistrationDate = @RegistrationDate";
-        private string getByIdSQL   =   "SELECT * FROM DataQualityError WHERE Id = @Id";
-        private string getByTypeSQL =   "SELECT * FROM DataQualityError WHERE ErrorType = @ErrorType";
-        private string insertSQL    =   "INSERT INTO DataQualityError(RegistrationDate, CustomerEventId, SeverityId, ErrorType) " +
-                                        "VALUES(@RegistrationDate, @CustomerEventId, @ErrorSeverity, @ErrorType)";
+        private string deleteSQL        =   "DELETE FROM DataQualityError WHERE Id = @Id";
+        private string getAllSQL        =   "SELECT * FROM DataQualityError";
+        private string getSeverityCount =   "SELECT COUNT(*) FROM DataQualityError WHERE SeverityId = @ErrorSeverity";
+        private string getByDateSQL     =   "SELECT * FROM DataQualityError WHERE RegistrationDate = @RegistrationDate";
+        private string getByIdSQL       =   "SELECT * FROM DataQualityError WHERE Id = @Id";
+        private string getByTypeSQL     =   "SELECT * FROM DataQualityError WHERE ErrorType = @ErrorType";
+        private string insertSQL        =   "INSERT INTO DataQualityError(RegistrationDate, CustomerEventId, SeverityId, ErrorType) " +
+                                            "VALUES(@RegistrationDate, @CustomerEventId, @ErrorSeverity, @ErrorType)";
         #endregion
 
         #region Constructor
@@ -254,6 +255,33 @@ namespace AndelEnergiHovedopgave.Services
                 finally { connection.Close(); }
             }
             return errorsByType;
+        }
+
+        public int GetTypeOfSeverityCount(int severityType)
+        {
+            using (MySqlConnection connection = new MySqlConnection(_connectionString))
+            {
+                try
+                {
+                    MySqlCommand command = new MySqlCommand(getSeverityCount, connection);
+                    command.Parameters.AddWithValue("@ErrorType", severityType);
+                    connection.Open();
+
+                    // because the way SQL queries work, a COUNT(*) will return an object,
+                    // or a row, not an int, so it must be converted before it is returned
+                    int count = Convert.ToInt32(command.ExecuteScalar());
+                    return count;
+                }
+                catch (MySqlException sqlEx)
+                {
+                    throw new Exception($"Database error occurred while deleting customer type: {sqlEx.Message}");
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception($"An error occurred while deleting customer type: {ex.Message}");
+                }
+                finally { connection.Close(); }
+            }
         }
 
         public DataQualityError Insert(DataQualityError error)

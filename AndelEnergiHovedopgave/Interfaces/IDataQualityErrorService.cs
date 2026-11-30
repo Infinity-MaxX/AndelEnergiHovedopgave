@@ -12,6 +12,7 @@ namespace AndelEnergiHovedopgave.Interfaces
         public List<DataQualityError> GetByDate(DateTime date);
         public DataQualityError GetById(int id);
         public List<DataQualityError> GetByType(string type);
+        public int GetTypeOfSeverityCount(int severityType);
         public DataQualityError Insert(DataQualityError error);
     }
 }

@@ -84,6 +84,17 @@ namespace RestServiceAndelEnergi.Controllers
         {
             return CheckContent(() => _db.GetByType(error));
         }
+
+        [HttpGet("severity_count/{severityCount}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult<int> GetSeverityCount(int severityType)
+        {
+            var content = _db.GetTypeOfSeverityCount(severityType);
+            if (content == 0) return NoContent();
+            return content;
+        }
         #endregion
         // GET: DataQualityErrorController
         //public ActionResult Index()
