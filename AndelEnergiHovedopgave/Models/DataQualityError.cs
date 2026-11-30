@@ -52,9 +52,7 @@ namespace AndelEnergiHovedopgave.Models
         #region Methods
         public override string ToString()
         {
-            return $"ID: {Id}\nRegistration Date: {RegistrationDate}\n" +
-                $"CustomerEvent: {CustomerEventId}\nSeverity: {ErrorSeverity}\n" +
-                $"Error Type: {ErrorType}";
+            return $"ID: {Id}. Registration Date: {RegistrationDate}. CustomerEvent: {CustomerEventId}. Severity: {ErrorSeverity}. Error Type: {ErrorType}.";
         }
         #endregion
     }

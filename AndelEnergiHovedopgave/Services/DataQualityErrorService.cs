@@ -165,10 +165,11 @@ namespace AndelEnergiHovedopgave.Services
                     while (reader.Read())
                     {
                         int id = reader.GetInt32(0);
+                        DateTime registrationDate = reader.GetDateTime(1);
                         int customerEventId = reader.GetInt32(2);
                         int errorSeverity = reader.GetInt32(3);
                         string errorType = reader.GetString(4);
-                        DataQualityError error = new DataQualityError(id, date, customerEventId, errorSeverity, errorType);
+                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, errorSeverity, errorType);
                         errorsByDate.Add(error);
                     }
                     reader.Close();

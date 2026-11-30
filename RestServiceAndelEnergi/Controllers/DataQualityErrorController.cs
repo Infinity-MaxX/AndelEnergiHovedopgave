@@ -40,7 +40,7 @@ namespace RestServiceAndelEnergi.Controllers
 
         private bool IsValid(DataQualityError dataQualityError)
         {
-            if (dataQualityError.RegistrationDate != DateTime.Today) return false;
+            if (dataQualityError.RegistrationDate.Date != DateTime.Today) return false;
             if (dataQualityError.ErrorSeverity == 0) return false;
 
             return true;
@@ -72,9 +72,9 @@ namespace RestServiceAndelEnergi.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<IEnumerable<DataQualityError>> GetByDate(DateTime date)
+        public ActionResult<IEnumerable<DataQualityError>> GetByDate(DateTime registrationDate)
         {
-            return CheckContent(() => _db.GetByDate(date));
+            return CheckContent(() => _db.GetByDate(registrationDate));
         }
 
         [HttpGet("error_type/{errorType}")]
@@ -124,6 +124,7 @@ namespace RestServiceAndelEnergi.Controllers
         //    else return Ok(delete);
         //}
         #endregion
+
         // GET: DataQualityErrorController
         //public ActionResult Index()
         //{
