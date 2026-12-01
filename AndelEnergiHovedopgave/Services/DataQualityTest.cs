@@ -52,11 +52,12 @@ namespace AndelEnergiHovedopgave.Services
         // if the CustomerType is 'GA' XOR 'CH' as no other type is supported by
         // the system. If the CustomerType is neither or both, then it is invalid.
 
-        #region Instance Field
+        #region Instance Fields
         private CustomerEvent _customerEvent;
         private List<CustomerEvent> _customerEvents;
         private DataQualityError _dataQualityError;
         private List<DataQualityError> _dataQualityFailures;
+        IDataQualityErrorService _dataService = new DataQualityErrorService(Secret.TestConnectionString);
         #endregion
 
         #region Methods
@@ -65,20 +66,26 @@ namespace AndelEnergiHovedopgave.Services
         // will need to be used to delete DataQualityErrors that exceed 12 month age limit
         // EPIPHANY! The "first day of the month" is irrelevant! DateTime is set to 1 for
         // convenience so there is no loss of data in the pipeline!
-        // the number of months defines the age limit!
-        public int AgeLimit()
+        // the number of months define the age limit!
+
+        // AgeLimit needs to return a DateTime!
+        public DateTime AgeLimit(int limit)
         {
-            int monthlyLimit = 1;
-            return monthlyLimit;
+            if (limit < 0)
+            {
+                throw new ArgumentOutOfRangeException("Limit must be positive.");
+            }
+
+            DateTime curentDate = DateTime.Today;
+            DateTime ageLimit = curentDate.AddMonths(-limit);
+            return ageLimit;
         }
 
         /// <summary>
-        /// Timelessness test, checks the freshness of the data, keeping it up to
-        /// date.
+        /// Timelessness test, checks the freshness of the data, keeping it up to date.
         /// </summary>
         /// <param name="customerEvents"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
+        /// <returns>A list of all DataQualityErrors inside CustomerEvent</returns>
         public virtual List<CustomerEvent> DataFreshness(DataQualityError customerEvents)
         {
             // spørgsmålet er: Er dataen PRÆCIS én måned gammel, eller er det okay, hvis det
@@ -86,18 +93,32 @@ namespace AndelEnergiHovedopgave.Services
             // data kan komme ind på forskellige tidspunkter, og kan endda komme sent i måneden
             // især hvis der er en kampagne igang. så, hvis ny data er registreret d. 17/12, så
             // bliver datoen sat til d. 1/12
+            // correction: company works ONLY with months, so the 1st is for storage convenience
 
             // what is the age limit? hvor gammelt må dataen MAX være. Den må max være 1 måned
             // gammel
-            CustomerEventService customerEvent = new CustomerEventService(_connectionString);
-            _customerEvents = customerEvent.GetAll();
+            CustomerEventService _service = new CustomerEventService(_connectionString);
+            _customerEvents = _service.GetAll();
 
-            // don't use DateTime.Today or DateTime.Now are not future proof as it will only
-            // work once a month. if tests are once a month, then DateTime.Month could work?
+            DateTime ageLimit = AgeLimit(1);
 
-            // principle, pseudo code
-            //var month = DateTime.Month - 1;
+            foreach (var customerEvent in _customerEvents)
+            {
+                DateTime date = customerEvent.DateOfEvent;
 
+                if (date >= ageLimit) { return _customerEvents; }
+                if (date < DateTime.Today && date > ageLimit) { return _customerEvents; }
+                else if (date < ageLimit)
+                {
+                    DataQualityError error = new DataQualityError(DateTime.Now, customerEvent.Id, 1, "¨DataFreshnessError");
+                    _dataQualityFailures.Add(error);
+                    _dataService.Insert(error);
+                }
+            }
+
+            // don't use DateTime.Today or DateTime.Now. they are not future proof as it will
+            // only work once a month. if tests are once a month, then DateTime.Month could
+            // work?
             return _customerEvents;
         }
         
@@ -108,7 +129,7 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="customerEvents"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public List<CustomerEvent> NullValues(DataQualityError customerEvents)
+        public virtual List<CustomerEvent> NullValues(DataQualityError customerEvents)
         {
             throw new NotImplementedException();
         }
@@ -119,7 +140,7 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="customerEvents"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public List<CustomerEvent> Outlier(DataQualityError customerEvents)
+        public virtual List<CustomerEvent> Outlier(DataQualityError customerEvents)
         {
             throw new NotImplementedException();
         }
@@ -131,7 +152,7 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="customerEvents"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public List<CustomerEvent> Validity(DataQualityError customerEvents)
+        public virtual List<CustomerEvent> Validity(DataQualityError customerEvents)
         {
             throw new NotImplementedException();
         }
