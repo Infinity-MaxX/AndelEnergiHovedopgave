@@ -52,12 +52,16 @@ namespace AndelEnergiHovedopgave.Services
         // if the CustomerType is 'GA' XOR 'CH' as no other type is supported by
         // the system. If the CustomerType is neither or both, then it is invalid.
 
+        #region Interface Injections
+        ICustomerEventService _customerService = new CustomerEventService(Secret.TestConnectionString);
+        IDataQualityErrorService _dataService = new DataQualityErrorService(Secret.TestConnectionString);
+        #endregion
+
         #region Instance Fields
         private CustomerEvent _customerEvent;
         private List<CustomerEvent> _customerEvents;
         private DataQualityError _dataQualityError;
         private List<DataQualityError> _dataQualityFailures;
-        IDataQualityErrorService _dataService = new DataQualityErrorService(Secret.TestConnectionString);
         #endregion
 
         #region Methods
@@ -81,12 +85,17 @@ namespace AndelEnergiHovedopgave.Services
             return ageLimit;
         }
 
+        public void PostResult()
+        {
+            
+        }
+
         /// <summary>
         /// Timelessness test, checks the freshness of the data, keeping it up to date.
         /// </summary>
         /// <param name="customerEvents"></param>
         /// <returns>A list of all DataQualityErrors inside CustomerEvent</returns>
-        public virtual List<CustomerEvent> DataFreshness(DataQualityError customerEvents)
+        public virtual DataQualityError DataFreshness(List<CustomerEvent> customerEvents)
         {
             // spørgsmålet er: Er dataen PRÆCIS én måned gammel, eller er det okay, hvis det
             // er MERE end én måned gammel?
@@ -97,29 +106,28 @@ namespace AndelEnergiHovedopgave.Services
 
             // what is the age limit? hvor gammelt må dataen MAX være. Den må max være 1 måned
             // gammel
-            CustomerEventService _service = new CustomerEventService(_connectionString);
-            _customerEvents = _service.GetAll();
-
-            DateTime ageLimit = AgeLimit(1);
-
-            foreach (var customerEvent in _customerEvents)
-            {
-                DateTime date = customerEvent.DateOfEvent;
-
-                if (date >= ageLimit) { return _customerEvents; }
-                if (date < DateTime.Today && date > ageLimit) { return _customerEvents; }
-                else if (date < ageLimit)
-                {
-                    DataQualityError error = new DataQualityError(DateTime.Now, customerEvent.Id, 1, "¨DataFreshnessError");
-                    _dataQualityFailures.Add(error);
-                    _dataService.Insert(error);
-                }
-            }
 
             // don't use DateTime.Today or DateTime.Now. they are not future proof as it will
             // only work once a month. if tests are once a month, then DateTime.Month could
             // work?
-            return _customerEvents;
+            DataQualityError error = new DataQualityError();
+            _customerEvents = _customerService.GetAll();
+
+            DateTime ageLimit = AgeLimit(1);
+
+            foreach (var customerEvent in customerEvents)
+            {
+                DateTime date = customerEvent.DateOfEvent;
+                
+                if (date >= ageLimit) { return error; }
+                else //if (date < ageLimit)
+                {
+                    error = new DataQualityError(DateTime.Now, 1, $"No new data has been registered since {ageLimit}.");
+                    _dataQualityFailures.Add(error);
+                    _dataService.Insert(error);
+                }
+            }
+            return error;
         }
         
         /// <summary>
@@ -129,7 +137,7 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="customerEvents"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public virtual List<CustomerEvent> NullValues(DataQualityError customerEvents)
+        public virtual DataQualityError NullValues(List<CustomerEvent> customerEvents)
         {
             throw new NotImplementedException();
         }
@@ -140,8 +148,9 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="customerEvents"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public virtual List<CustomerEvent> Outlier(DataQualityError customerEvents)
+        public virtual DataQualityError Outlier(List<CustomerEvent> customerEvents)
         {
+            //if (date < DateTime.Today && date > ageLimit) { return error; }
             throw new NotImplementedException();
         }
         
@@ -152,7 +161,7 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="customerEvents"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public virtual List<CustomerEvent> Validity(DataQualityError customerEvents)
+        public virtual DataQualityError Validity(List<CustomerEvent> customerEvents)
         {
             throw new NotImplementedException();
         }
