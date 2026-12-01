@@ -61,11 +61,18 @@ namespace AndelEnergiHovedopgave.Services
         private CustomerEvent _customerEvent;
         private List<CustomerEvent> _customerEvents;
         private DataQualityError _dataQualityError;
-        private List<DataQualityError> _dataQualityFailures;
+        private List<DataQualityError> _dataQualityErrors = new List<DataQualityError>();
         #endregion
 
         #region Constructor
         // default constructor
+        // used for testing
+        public DataQualityTest()
+        {
+            List<DataQualityError> _dataQualityErrors = new List<DataQualityError>();
+            List<CustomerEvent> _customerEvents = new List<CustomerEvent>();
+        }
+        // constructor with connection string
         public DataQualityTest(string connectionString)
         {
             _connectionString = connectionString
@@ -84,16 +91,16 @@ namespace AndelEnergiHovedopgave.Services
         // the number of months define the age limit!
 
         // AgeLimit needs to return a DateTime!
-        public DateTime AgeLimit(int limit)
+        public DateTime StalenessLimit(int months)
         {
-            if (limit < 0)
+            if (months < 0)
             {
                 throw new ArgumentOutOfRangeException("Limit must be positive.");
             }
 
             DateTime curentDate = DateTime.Today;
-            DateTime ageLimit = curentDate.AddMonths(-limit);
-            return ageLimit;
+            DateTime stalenessLimit = curentDate.AddMonths(-months);
+            return stalenessLimit;
         }
 
         public void PostResult()
@@ -104,9 +111,11 @@ namespace AndelEnergiHovedopgave.Services
         /// <summary>
         /// Timelessness test, checks the freshness of the data, keeping it up to date.
         /// </summary>
-        /// <param name="customerEvents"></param>
-        /// <returns>A list of all DataQualityErrors inside CustomerEvent</returns>
-        public virtual DataQualityError DataFreshness(List<CustomerEvent> customerEvents)
+        /// <param name="customerEvents">Takes a list of CustomerEvents. A direct call to
+        /// _customerService.GetAll() can be used as a parameter as it returns a list of
+        /// CustomerEvents.</param>
+        /// <returns>A DataQualityError object, either empty if success or filed if failed.</returns>
+        public DataQualityError DataFreshness(List<CustomerEvent> customerEvents)
         {
             // spørgsmålet er: Er dataen PRÆCIS én måned gammel, eller er det okay, hvis det
             // er MERE end én måned gammel?
@@ -122,22 +131,19 @@ namespace AndelEnergiHovedopgave.Services
             // only work once a month. if tests are once a month, then DateTime.Month could
             // work?
             DataQualityError error = new DataQualityError();
-            _customerEvents = _customerService.GetAll();
 
-            DateTime ageLimit = AgeLimit(1);
+            DateTime stalenessLimit = StalenessLimit(1);
 
             foreach (var customerEvent in customerEvents)
             {
-                DateTime date = customerEvent.DateOfEvent;
+                DateTime latestDate = customerEvent.DateOfEvent;
                 
-                if (date >= ageLimit) { return error; }
-                else //if (date < ageLimit)
-                {
-                    error = new DataQualityError(DateTime.Now, 1, $"No new data has been registered since {ageLimit}.");
-                    _dataQualityFailures.Add(error);
-                    _dataErrorService.Insert(error);
-                }
+                if (latestDate >= stalenessLimit) { return error; }
             }
+            // this code will only ever run if there is no fresh entry
+            error = new DataQualityError(DateTime.Now, 1, $"No new data has been registered since {stalenessLimit}.");
+            _dataQualityErrors.Add(error);
+
             return error;
         }
         
