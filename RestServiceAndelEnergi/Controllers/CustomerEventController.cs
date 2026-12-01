@@ -43,7 +43,6 @@ namespace RestServiceAndelEnergi.Controllers
             if (customerEvent.DateOfEvent.Day != 1) return false;
             if (customerEvent.CustomerTypeId == 0) return false;
             if (customerEvent.ProductAreaId == 0) return false;
-            if (customerEvent.SalesChannelId == 0) return false;
 
             return true;
         }

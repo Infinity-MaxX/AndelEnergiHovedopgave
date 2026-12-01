@@ -112,17 +112,6 @@ namespace RestServiceAndelEnergi.Controllers
             string uri = Url.RouteUrl(RouteData.Values) + "/" + insertedObject;
             return Created(uri, insertedObject);
         }
-
-        //[HttpPost]
-        ////[ValidateAntiForgeryToken]
-        //[ProducesResponseType(StatusCodes.Status200OK)]
-        //[ProducesResponseType(StatusCodes.Status404NotFound)]
-        //public ActionResult<DataQualityError> Delete(int id)
-        //{
-        //    var delete = _db.Delete(id);
-        //    if (delete == null) return NotFound();
-        //    else return Ok(delete);
-        //}
         #endregion
 
         // GET: DataQualityErrorController
