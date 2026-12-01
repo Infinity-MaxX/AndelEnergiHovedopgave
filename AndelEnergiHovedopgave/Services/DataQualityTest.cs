@@ -15,7 +15,7 @@ namespace AndelEnergiHovedopgave.Services
     public class DataQualityTest : IDataQualityTest
     {
         #region Connection string
-        private string _connectionString = Secret.TestConnectionString;
+        private string _connectionString;
         #endregion
 
         // Notes: Consistency is important when there are multiple data sources,
@@ -53,8 +53,8 @@ namespace AndelEnergiHovedopgave.Services
         // the system. If the CustomerType is neither or both, then it is invalid.
 
         #region Interface Injections
-        ICustomerEventService _customerService = new CustomerEventService(Secret.TestConnectionString);
-        IDataQualityErrorService _dataService = new DataQualityErrorService(Secret.TestConnectionString);
+        ICustomerEventService _customerService;
+        IDataQualityErrorService _dataErrorService;
         #endregion
 
         #region Instance Fields
@@ -62,6 +62,17 @@ namespace AndelEnergiHovedopgave.Services
         private List<CustomerEvent> _customerEvents;
         private DataQualityError _dataQualityError;
         private List<DataQualityError> _dataQualityFailures;
+        #endregion
+
+        #region Constructor
+        // default constructor
+        public DataQualityTest(string connectionString)
+        {
+            _connectionString = connectionString
+                ?? throw new ArgumentNullException(nameof(connectionString));
+            _customerService = new CustomerEventService(_connectionString);
+            _dataErrorService = new DataQualityErrorService(_connectionString);
+        }
         #endregion
 
         #region Methods
@@ -124,7 +135,7 @@ namespace AndelEnergiHovedopgave.Services
                 {
                     error = new DataQualityError(DateTime.Now, 1, $"No new data has been registered since {ageLimit}.");
                     _dataQualityFailures.Add(error);
-                    _dataService.Insert(error);
+                    _dataErrorService.Insert(error);
                 }
             }
             return error;
