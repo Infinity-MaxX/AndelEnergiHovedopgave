@@ -151,7 +151,11 @@ namespace AndelEnergiHovedopgave.Services
 
             return error;
         }
-        
+
+        // provide an overload method for DataFreshness. one for testing, one
+        // for internal use against the database. the test one will take a
+        // parameter, the internal usage will not
+
         /// <summary>
         /// Completeness test, checks whether there are any null values in the
         /// updated dataset.
