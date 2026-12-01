@@ -85,12 +85,13 @@ namespace AndelEnergiHovedopgave.Services
         #region Methods
         // accept month limit
         // will be used for DataFreshness, Outlier (especially), and Validity
-        // will need to be used to delete DataQualityErrors that exceed 12 month age limit
-        // EPIPHANY! The "first day of the month" is irrelevant! DateTime is set to 1 for
-        // convenience so there is no loss of data in the pipeline!
-        // the number of months define the age limit!
+        // will need to be used to delete DataQualityErrors that exceed 12
+        // months staleness limit
+        // EPIPHANY! The "first day of the month" is irrelevant! DateTime is
+        // set to 1 for convenience so there is no loss of data in the
+        // pipeline! the number of months define the staleness limit!
 
-        // AgeLimit needs to return a DateTime!
+        // StalenessLimit needs to return a DateTime!
         public DateTime StalenessLimit(int months)
         {
             if (months < 0)
@@ -117,6 +118,9 @@ namespace AndelEnergiHovedopgave.Services
         /// <returns>A DataQualityError object, either empty if success or filed if failed.</returns>
         public DataQualityError DataFreshness(List<CustomerEvent> customerEvents)
         {
+            // DataFreshness: There exists at least ONE fresh entry in the dataset. If none
+            // exists, return a warning.
+
             // spørgsmålet er: Er dataen PRÆCIS én måned gammel, eller er det okay, hvis det
             // er MERE end én måned gammel?
             // data kan komme ind på forskellige tidspunkter, og kan endda komme sent i måneden
@@ -130,18 +134,19 @@ namespace AndelEnergiHovedopgave.Services
             // don't use DateTime.Today or DateTime.Now. they are not future proof as it will
             // only work once a month. if tests are once a month, then DateTime.Month could
             // work?
-            DataQualityError error = new DataQualityError();
 
+            DataQualityError error = new DataQualityError();
             DateTime stalenessLimit = StalenessLimit(1);
 
+            // there exists AT LEAST one fresh entry
             foreach (var customerEvent in customerEvents)
             {
                 DateTime latestDate = customerEvent.DateOfEvent;
-                
                 if (latestDate >= stalenessLimit) { return error; }
             }
+
             // this code will only ever run if there is no fresh entry
-            error = new DataQualityError(DateTime.Now, 1, $"No new data has been registered since {stalenessLimit}.");
+            error = new DataQualityError(DateTime.Today, 1, $"No new data has been registered since {stalenessLimit}.");
             _dataQualityErrors.Add(error);
 
             return error;
