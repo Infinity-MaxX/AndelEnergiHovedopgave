@@ -1,0 +1,22 @@
+//This tool translates the severity id, into a category
+
+function getSeverityText(severityId)
+{
+    switch (severityId)
+    {
+        case 1:
+            return 'High';
+
+        case 2:
+            return 'Medium';
+
+        case 3:
+            return 'Low';
+
+        default:
+            return 'Unknown';
+    }
+
+}
+
+export default getSeverityText;
