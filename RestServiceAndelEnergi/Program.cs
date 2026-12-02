@@ -20,6 +20,17 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 
+string allowGet = "allowGet";
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(allowGet,
+                policy =>
+                    policy.WithOrigins("http://localhost:3000")
+                    .WithMethods("GET")
+                    .AllowAnyHeader());
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -31,6 +42,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors(allowGet);
 
 app.UseAuthorization();
 

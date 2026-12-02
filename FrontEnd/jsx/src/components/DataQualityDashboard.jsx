@@ -6,24 +6,21 @@ import { useFetchAllQualityErrorsQuery } from '../store';
 function DataQualityDashboard()
 {
     const{data, error, isFetching} = useFetchAllQualityErrorsQuery();
-    let content;
-    console.log(data);
-
+    
     if (isFetching) {
-        content = <div>Loading;</div>
+        return <div>Loading;</div>
     }
     else if (error) {
-        content = <div>Error loading movies.</div>;
+        return <div>Error loading movies.</div>;
     }
-  else {
-    content = data}
+    
     return (
 
         <div>
 
             <h1>Datakvalitet Resultater</h1>
             <RegistratedQualityError
-                errors={content.$values}
+                errors={data??[]}
             />
 
         </div>

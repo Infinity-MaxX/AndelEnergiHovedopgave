@@ -8,18 +8,18 @@ function ErrorCard({ error })
     const [expanded, setExpanded] = useState(false);
 
     return(
-    <div key={error.Id} className="error_card">
-        <div className={`error_information Severity_${error.ErrorSeverity}`}
+    <div key={error.id} className="error_card">
+        <div className={`error_information Severity_${error.severityId}`}
         onClick={() => setExpanded(!expanded)}
         >
             <span>
-                {error.ErrorType}
+                {error.errorType}
             </span>
             <span>
-                {error.RegistrationDate}
+                {error.registrationDate}
             </span>
             <span>
-                severity: {getSeverityText(error.ErrorSeverity)}
+                severity: {getSeverityText(error.severityId)}
             </span>
             <span>
                 {expanded ? '▲' : '▼'}

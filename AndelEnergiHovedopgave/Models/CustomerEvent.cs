@@ -14,21 +14,6 @@ namespace AndelEnergiHovedopgave.Models
 
         [NotNull]
         [JsonPropertyName("Month")]
-        public DateTime DateOfEvent 
-        {
-            get {return _dateOfEvent; }
-            set 
-            { 
-                if(value.Day != 1) 
-                {
-                    throw new ArgumentException("DateOfEvent must be the first day of the month.");
-                }
-                else
-                {
-                    _dateOfEvent = value;
-                } 
-            }
-        }
         public DateTime DateOfEvent { get; set; }
         //public DateTime DateOfEvent 
         //{
