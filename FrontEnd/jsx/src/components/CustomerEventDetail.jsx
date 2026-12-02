@@ -1,6 +1,6 @@
-import customerEventMock from '../mockdata/customerEventMock';
+//import customerEventMock from '../mockdata/customerEventMock';
 
-function CustomerEventDetail(customer)
+function CustomerEventDetail()
 {
     /**
      * Foundcustomer skal findes gennem servicen

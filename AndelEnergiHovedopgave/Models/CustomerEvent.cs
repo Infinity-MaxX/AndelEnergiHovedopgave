@@ -27,7 +27,6 @@ namespace AndelEnergiHovedopgave.Models
                 {
                     _dateOfEvent = value;
                 } 
- 
             }
         }
         [NotNull]
@@ -101,6 +100,5 @@ namespace AndelEnergiHovedopgave.Models
         {
             return $"Id: {Id}, DateOfEvent: {DateOfEvent}, ProductAreaId: {ProductAreaId}, CustomerTypeId: {CustomerTypeId}, EventTypeId: {EventTypeId} ,SalesChannelId: {SalesChannelId}, Count: {Count}";
         }
-
     }
 }

@@ -1,8 +1,9 @@
 import DataQualityErrorCard from "./DataQualityErrorCard";
 
-function RegistratedQualityError({ errors })
+function RegistratedQualityError({ errors=[] })
 {
-
+    console.log(errors);
+    console.log(Array.isArray(errors));
     const errorGroupesByMonth = errors.reduce(
 
         (groups, error) => {
