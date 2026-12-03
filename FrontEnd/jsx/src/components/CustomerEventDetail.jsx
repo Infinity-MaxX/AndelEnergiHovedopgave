@@ -1,17 +1,26 @@
 //import customerEventMock from '../mockdata/customerEventMock';
+import { useFetchCustomerEventByIdQuery } from '../store';
 
-function CustomerEventDetail()
+function CustomerEventDetail(customerEvent)
 {
     /**
      * Foundcustomer skal findes gennem servicen
      */
-    const foundCustomer = null;
+    const { data,error,isLoading } = useFetchCustomerEventByIdQuery(customerEvent.id);
+    console.log("Foundcustomer:", data);  
+    if (isLoading) {
+        return <div>Loading...</div>;
+    }
+    if (error) {
+        return <div>Error: {error.message}</div>;
+    }
     return(
         <div className="customer_detail_card">
-            <p><strong>Date of Event: {foundCustomer.DateOfEvent}</strong></p>
-            <p><strong>{foundCustomer.SalesChannelId}</strong></p>
-            <p><strong>{foundCustomer.EventTypeId}: {foundCustomer.EventReasonId} </strong></p>
-            <p><strong>{foundCustomer.EventCount}</strong></p>        
+            <h3>Event Details</h3>
+            <p><strong>Date of Event:</strong> {data.Month}</p>
+            <p><strong>Event:</strong> {data.EventType}, {data.EventReason} </p>
+            <p><strong>Sales Channel:</strong> {data.SalesChannelId}</p>
+            <p><strong>Count:</strong> {data.Count}</p>
         </div>
     )
 }

@@ -4,14 +4,16 @@
 import {configureStore} from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
 import {dataQualityErrorAPI} from './apis/dataQualityErrorAPI'
+import {customerEventAPI} from './apis/customerEventAPI'
 //import {customerEventAPI} from './apis/customerEventAPI'
 
 export const store= configureStore({
     reducer:{
         [dataQualityErrorAPI.reducerPath]:dataQualityErrorAPI.reducer,
+        [customerEventAPI.reducerPath]:customerEventAPI.reducer,
     },
     middleware: (getDefaultMiddleware)=>
-        getDefaultMiddleware().concat(dataQualityErrorAPI.middleware),
+        getDefaultMiddleware().concat(dataQualityErrorAPI.middleware).concat(customerEventAPI.middleware)
 })
 
 setupListeners(store.dispatch)
@@ -23,7 +25,14 @@ export{
     useFetchDataQualityErrorByIdQuery,
     useFetchSeverityCountQuery,
 } from './apis/dataQualityErrorAPI'
-/*
-benyt listener disbatch til
-export reducers
- */
+
+export{
+    useFetchAllCustomerEventsQuery,
+    useFetchCustomerEventByIdQuery,
+    useFetchByCustomerTypeQuery,
+    useFetchCustomerEventByEventTypeQuery,
+    useFetchCustomerEventByMonthQuery,
+    useFetchCustomerEventByProductAreaQuery,
+    useFetchCustomerEventByReasonQuery,
+    useFetchCustomerEventByChannelQuery
+} from './apis/customerEventAPI'
