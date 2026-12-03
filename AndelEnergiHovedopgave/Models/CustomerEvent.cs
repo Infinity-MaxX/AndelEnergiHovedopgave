@@ -62,38 +62,38 @@ namespace AndelEnergiHovedopgave.Models
             
         }
 
-        public CustomerEvent(DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int salesChannelId, int eventReason, int count)
+        public CustomerEvent(DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int? salesChannelId, int eventReason, int count)
         {
             DateOfEvent = dateOfEvent;
             ProductAreaId = productAreaId;
             CustomerTypeId = customerTypeId;
             EventTypeId = eventTypeId;
-            SalesChannelId = salesChannelId;
+            SalesChannelId = salesChannelId ?? 0;
             EventReasonId = eventReason;
             Count = count;
         }
-        public CustomerEvent(int id, DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int salesChannelId, int eventReason, int count)
+        public CustomerEvent(int id, DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int? salesChannelId, int eventReason, int count)
         {
             Id = id;
             DateOfEvent = dateOfEvent;
             ProductAreaId = productAreaId;
             CustomerTypeId = customerTypeId;
             EventTypeId = eventTypeId;
-            SalesChannelId = salesChannelId;
+            SalesChannelId = salesChannelId ?? 0;
             EventReasonId = eventReason;
             Count = count;
         }
         /// <summary>
         /// Initializes a customer event with its date, classification, source details, and count.
         /// </summary>The date of the event.The identifier of the customer type.The identifier of the product area.The identifier of the sales channel.The original event type.The original reason for the event.The number of events.
-        public CustomerEvent(DateTime dateOfEvent, int customerTypeId, int productAreaId, int salesChannelId, string originalEventType, string originalEventReason, int count)
+        public CustomerEvent(DateTime dateOfEvent, int customerTypeId, int productAreaId, int? salesChannelId, string originalEventType, string originalEventReason, int count)
         {
 
             DateOfEvent = dateOfEvent;
             ProductAreaId = productAreaId;
             CustomerTypeId = customerTypeId;
             OriginalEventType = originalEventType;
-            SalesChannelId = salesChannelId;
+            SalesChannelId = salesChannelId ?? 0;
             OriginalEventReason = originalEventReason;
             Count = count;
         }

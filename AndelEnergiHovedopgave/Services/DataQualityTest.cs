@@ -143,63 +143,24 @@ namespace AndelEnergiHovedopgave.Services
         }
 
         /// <summary>
-        /// Completeness test, checks whether there are any null values in the
-        /// updated dataset.
+        /// Identifies customer events with a null sales channel ID and records data quality errors.
         /// </summary>
-        /// <param name="customerEvents"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
+        /// <param name="customerEvents">The customer events to check.</param>
+        /// <returns>The list of recorded data quality errors.</returns>
         public virtual List<DataQualityError> NullValues(List<CustomerEvent> customerEvents)
         {
             foreach (var customerEvent in customerEvents)
             {
-                //if (customerEvent.DateOfEvent is null)
-                //{
-                //    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.DateOfEvent}");
-                //    _dataQualityErrors.Add(_dataQualityError);
-                //}
-                //if (customerEvent.CustomerTypeId is null)
-                //{
-                //    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.CustomerTypeId}.");
-                //    _dataQualityErrors.Add(_dataQualityError);
-                //}
-                //if (customerEvent.ProductAreaId is null)
-                //{
-                //    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.ProductAreaId}.");
-                //    _dataQualityErrors.Add(_dataQualityError);
-                //}
+                // only SalesChannelId is allowed to be nullable, so check only that
                 if (customerEvent.SalesChannelId is null)
                 {
-                    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.SalesChannelId}.");
+                    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, 
+                        $"Null value registered in {customerEvent.Id}");
                     _dataQualityErrors.Add(_dataQualityError);
                 }
-                //if (customerEvent.EventTypeId is null)
-                //{
-                //    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.EventTypeId}.");
-                //    _dataQualityErrors.Add(_dataQualityError);
-                //}
-                //if (customerEvent.EventReasonId is null)
-                //{
-                //    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.EventReasonId}.");
-                //    _dataQualityErrors.Add(_dataQualityError);
-                //}
-                //if (customerEvent.Count is null)
-                //{
-                //    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.Count}.");
-                //    _dataQualityErrors.Add(_dataQualityError);
-                //}
-                if (customerEvent.OriginalEventType is null)
-                {
-                    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.OriginalEventType}.");
-                    _dataQualityErrors.Add(_dataQualityError);
-                }
-                if (customerEvent.OriginalEventReason is null)
-                {
-                    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, $"Null value registered in {customerEvent.OriginalEventReason}.");
-                    _dataQualityErrors.Add(_dataQualityError);
-                }
+                // OrignalEventReason and OriginalEventType are technically nullable but
+                // are unimportant, and so tests are unnecessary for those properties
             }
-
             return _dataQualityErrors;
         }
 

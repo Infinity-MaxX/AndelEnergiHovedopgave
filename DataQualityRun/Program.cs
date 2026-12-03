@@ -3,21 +3,42 @@ using AndelEnergiHovedopgave.Models;
 using AndelEnergiHovedopgave.Interfaces;
 using AndelEnergiHovedopgave.Services;
 
-IDataQualityTest dataQualityTest = new DataQualityTest();
+// DataFreshness testing
+IDataQualityTest dataQualityTestOne = new DataQualityTest();
 
-List<CustomerEvent> customerEventsSuccess = new List<CustomerEvent>();
-List<CustomerEvent> customerEventsFailure = new List<CustomerEvent>();
+List<CustomerEvent> customerEventsDFSuccess = new List<CustomerEvent>();
+List<CustomerEvent> customerEventsDFFailure = new List<CustomerEvent>();
 
-CustomerEvent customerEventOne = new CustomerEvent(new DateTime(2026, 11, 1), 1, 1, 1, 1, 6, 101);
-CustomerEvent customerEventTwo = new CustomerEvent(new DateTime(2026, 12, 1), 1, 1, 1, 1, 6, 101);
-CustomerEvent customerEventThree = new CustomerEvent(new DateTime(2025, 12, 1), 1, 1, 1, 1, 6, 101);
-CustomerEvent customerEventFour = new CustomerEvent(new DateTime(2026, 10, 1), 1, 1, 1, 1, 6, 101);
+CustomerEvent customerEventDFOne = new CustomerEvent(new DateTime(2026, 11, 1), 1, 1, 1, 1, 6, 101);
+CustomerEvent customerEventDFTwo = new CustomerEvent(new DateTime(2026, 12, 1), 1, 1, 1, 1, 6, 101);
+CustomerEvent customerEventDFThree = new CustomerEvent(new DateTime(2025, 12, 1), 1, 1, 1, 1, 6, 101);
+CustomerEvent customerEventDFFour = new CustomerEvent(new DateTime(2026, 10, 1), 1, 1, 1, 1, 6, 101);
 
-customerEventsSuccess.Add(customerEventOne);
-customerEventsSuccess.Add(customerEventTwo);
+customerEventsDFSuccess.Add(customerEventDFOne);
+customerEventsDFSuccess.Add(customerEventDFTwo);
 
-customerEventsFailure.Add(customerEventThree);
-customerEventsFailure.Add(customerEventFour);
+customerEventsDFFailure.Add(customerEventDFThree);
+customerEventsDFFailure.Add(customerEventDFFour);
 
-Console.WriteLine(dataQualityTest.DataFreshness(customerEventsSuccess));
-Console.WriteLine(dataQualityTest.DataFreshness(customerEventsFailure));
+Console.WriteLine(dataQualityTestOne.DataFreshness(customerEventsDFSuccess));
+Console.WriteLine(dataQualityTestOne.DataFreshness(customerEventsDFFailure));
+
+
+// Completeness testing
+IDataQualityTest dataQualityTestTwo = new DataQualityTest();
+
+List<CustomerEvent> completeness = new List<CustomerEvent>();
+
+CustomerEvent customerEventCOne = new CustomerEvent(new DateTime(2026, 11, 1), 1, 1, 1, 1, 6, 101);
+CustomerEvent customerEventCTwo = new CustomerEvent(new DateTime(2026, 11, 1), 1, 1, 1, null, 6, 101);
+CustomerEvent customerEventCThree = new CustomerEvent(new DateTime(2026, 12, 1), 1, 1, 1, null, 6, 101);
+
+completeness.Add(customerEventCOne);
+completeness.Add(customerEventCTwo);
+completeness.Add(customerEventCThree);
+
+foreach (CustomerEvent customerEvent in completeness)
+    Console.WriteLine(customerEvent);
+
+foreach(DataQualityError dataQualityError in dataQualityTestTwo.NullValues(completeness))
+    Console.WriteLine(dataQualityError);
