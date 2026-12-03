@@ -18,8 +18,10 @@ function CustomerEventDetail(customerEvent)
         <div className="customer_detail_card">
             <h3>Event Details</h3>
             <p><strong>Date of Event:</strong> {data.Month}</p>
+            <p><strong>Customer:</strong> {data.originalCustomerType}</p>
+            <p><strong>Product:</strong> {data.originalProductArea}</p>
             <p><strong>Event:</strong> {data.EventType}, {data.EventReason} </p>
-            <p><strong>Sales Channel:</strong> {data.SalesChannelId}</p>
+            <p><strong>Sales Channel:</strong> {data.originalSalesChannel}</p>
             <p><strong>Count:</strong> {data.Count}</p>
         </div>
     )
