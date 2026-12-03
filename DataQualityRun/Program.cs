@@ -4,7 +4,7 @@ using AndelEnergiHovedopgave.Interfaces;
 using AndelEnergiHovedopgave.Services;
 
 // DataFreshness testing
-IDataQualityTest dataQualityTestOne = new DataQualityTest();
+IDataQualityTest dataQualityTest = new DataQualityTest();
 
 List<CustomerEvent> customerEventsDFSuccess = new List<CustomerEvent>();
 List<CustomerEvent> customerEventsDFFailure = new List<CustomerEvent>();
@@ -21,13 +21,11 @@ customerEventsDFFailure.Add(customerEventDFThree);
 customerEventsDFFailure.Add(customerEventDFFour);
 
 Console.WriteLine("========= DATA FRESHNESS TESTING =========");
-Console.WriteLine(dataQualityTestOne.DataFreshness(customerEventsDFSuccess));
-Console.WriteLine(dataQualityTestOne.DataFreshness(customerEventsDFFailure));
+Console.WriteLine(dataQualityTest.DataFreshness(customerEventsDFSuccess));
+Console.WriteLine(dataQualityTest.DataFreshness(customerEventsDFFailure));
 Console.WriteLine();
 
 // Completeness testing
-IDataQualityTest dataQualityTestTwo = new DataQualityTest();
-
 List<CustomerEvent> completeness = new List<CustomerEvent>();
 
 CustomerEvent customerEventCOne = new CustomerEvent(new DateTime(2026, 11, 1), 1, 1, 1, 1, 6, 101);
@@ -42,14 +40,12 @@ Console.WriteLine("========= COMPLETENESS TESTING =========");
 foreach (CustomerEvent customerEvent in completeness)
     Console.WriteLine(customerEvent);
 
-foreach(DataQualityError dataQualityError in dataQualityTestTwo.NullValues(completeness))
+foreach(DataQualityError dataQualityError in dataQualityTest.NullValues(completeness))
     Console.WriteLine(dataQualityError);
 Console.WriteLine();
 
 
 // Validity testing
-IDataQualityTest dataQualityTestFour = new DataQualityTest();
-
 List<CustomerEvent> validity = new List<CustomerEvent>();
 
 CustomerEvent customerEventVOne = new CustomerEvent(DateTime.Today, 4, 1, 1, 1, 1, 55);
@@ -65,5 +61,5 @@ validity.Add(customerEventVFour);
 validity.Add(customerEventVFive);
 
 Console.WriteLine("========= VALIDITY TESTING =========");
-foreach (DataQualityError dataQualityError in dataQualityTestFour.Validity(validity))
+foreach (DataQualityError dataQualityError in dataQualityTest.Validity(validity))
     Console.WriteLine(dataQualityError);

@@ -59,7 +59,7 @@ namespace AndelEnergiHovedopgave.Services
         // pipeline! the number of months define the staleness limit!
 
         // StalenessLimit needs to return a DateTime!
-        public virtual DateTime StalenessLimit(int months)
+        public virtual DateTime AgeLimit(int months)
         {
             if (months < 0)
             {
@@ -67,13 +67,18 @@ namespace AndelEnergiHovedopgave.Services
             }
 
             DateTime curentDate = DateTime.Today;
-            DateTime stalenessLimit = curentDate.AddMonths(-months);
-            return stalenessLimit;
+            DateTime ageLimit = curentDate.AddMonths(-months);
+            return ageLimit;
         }
 
         public virtual void PostResult()
         {
             
+        }
+
+        public virtual void InsertErrorHelper()
+        {
+            // help to insert errors and to help with the return List<DataQualityError> dilemma
         }
 
         /// <summary>
@@ -86,18 +91,18 @@ namespace AndelEnergiHovedopgave.Services
         /// otherwise, <see langword="false"/>.</returns>
         public virtual bool DataFreshness(List<CustomerEvent> customerEvents)
         {
-            DateTime stalenessLimit = StalenessLimit(1);
+            DateTime ageLimit = AgeLimit(1);
 
             // there exists AT LEAST one fresh entry
             foreach (var cEvent in customerEvents)
             {
                 DateTime latestDate = cEvent.DateOfEvent;
-                if (latestDate >= stalenessLimit) { return true; }
+                if (latestDate >= ageLimit) { return true; }
             }
 
             // this code will only ever run if there is no fresh entry
             _dataQualityError = new DataQualityError(DateTime.Today, 1, 
-                $"DataFreshnessError: No new data has been registered since {stalenessLimit}");
+                $"DataFreshnessError: No new data has been registered since {ageLimit}");
             _dataQualityErrors.Add(_dataQualityError);
 
             return false;
@@ -122,23 +127,31 @@ namespace AndelEnergiHovedopgave.Services
         // for internal use against the database. the test one will take a
         // parameter, the internal usage will not
 
+        /// <summary>
+        /// Determines whether at least one customer event is within the configured freshness 
+        /// limit.
+        /// </summary>
+        /// <remarks>Retrieves customer events from the database and records a data quality
+        /// error when no fresh event exists.</remarks>
+        /// <returns><see langword="true"/> if a fresh customer event exists; otherwise, 
+        /// <see langword="false"/>.</returns>
         public virtual bool DataFreshness()
         {
             // call on database service
             _customerEvents = _customerService.GetAll();
 
-            DateTime stalenessLimit = StalenessLimit(1);
+            DateTime ageLimit = AgeLimit(1);
 
             // there exists AT LEAST one fresh entry
             foreach (var cEvent in _customerEvents)
             {
                 DateTime latestDate = cEvent.DateOfEvent;
-                if (latestDate >= stalenessLimit) { return true; }
+                if (latestDate >= ageLimit) { return true; }
             }
 
             // this code will only ever run if there is no fresh entry
             _dataQualityError = new DataQualityError(DateTime.Today, 1, 
-                $"DataFreshnessError: No new data has been registered since {stalenessLimit}");
+                $"DataFreshnessError: No new data has been registered since {ageLimit}");
             _dataErrorService.Insert(_dataQualityError);
 
             return false;
@@ -170,7 +183,7 @@ namespace AndelEnergiHovedopgave.Services
         /// Checks customer events for missing SalesChannelId values and records completeness errors.
         /// </summary>
         /// <returns>The recorded data quality errors.</returns>
-        public virtual List<DataQualityError> NullValues()
+        public virtual void NullValues()
         {
             // call on database service
             _customerEvents = _customerService.GetAll();
@@ -187,8 +200,6 @@ namespace AndelEnergiHovedopgave.Services
                 // OrignalEventReason and OriginalEventType are technically nullable but
                 // are unimportant, and so tests are unnecessary for those properties
             }
-            // need to figure out what to return as this is a database, not a repository
-            return _dataQualityErrors;
         }
 
         /// <summary>
@@ -215,9 +226,8 @@ namespace AndelEnergiHovedopgave.Services
                 if (cEvent.Count <= 0)
                 {
                     _dataQualityError = new DataQualityError(DateTime.Today, 1,
-                        $"ValidityError: CustomerEvent with a count of 0.");
+                        $"ValidityError: CustomerEvent with a count of 0 at {cEvent.Id}");
                     _dataQualityErrors.Add(_dataQualityError);
-
                 }
                 //if (cEvent.CustomerTypeId != 0 && cEvent.CustomerTypeId != 1)
                 //{
@@ -258,11 +268,10 @@ namespace AndelEnergiHovedopgave.Services
         }
 
         /// <summary>
-        /// Validates customer events and records data quality errors for events with
-        /// a count of zero or less.
+        /// Checks customer event counts and records zero-count validity errors.
         /// </summary>
-        /// <returns>A list of data quality errors found during validation.</returns>
-        public virtual List<DataQualityError> Validity()
+        // return value is void because every instance found needs to be posted
+        public virtual void Validity()
         {
             // call on database service
             _customerEvents = _customerService.GetAll();
@@ -272,12 +281,10 @@ namespace AndelEnergiHovedopgave.Services
                 if (cEvent.Count <= 0)
                 {
                     _dataQualityError = new DataQualityError(DateTime.Today, 1,
-                        $"ValidityError: CustomerEvent with a count of 0.");
+                        $"ValidityError: CustomerEvent with a count of 0 at {cEvent.Id}");
                     _dataErrorService.Insert(_dataQualityError);
                 }
             }
-            // need to figure out what to return as this is a database, not a repository
-            return _dataQualityErrors;
         }
         #endregion
 
