@@ -1,4 +1,5 @@
-﻿using AndelEnergiHovedopgave.Interfaces;
+﻿using AndelEnergiHovedopgave.Enumerations;
+using AndelEnergiHovedopgave.Interfaces;
 using AndelEnergiHovedopgave.Models;
 using System;
 using System.Collections.Generic;
@@ -25,7 +26,6 @@ namespace AndelEnergiHovedopgave.Services
         #endregion
 
         #region Instance Fields
-        private CustomerEvent _customerEvent = new CustomerEvent();
         private List<CustomerEvent> _customerEvents = new List<CustomerEvent>();
         private DataQualityError _dataQualityError;
         private List<DataQualityError> _dataQualityErrors = new List<DataQualityError>();
@@ -89,14 +89,14 @@ namespace AndelEnergiHovedopgave.Services
             DateTime stalenessLimit = StalenessLimit(1);
 
             // there exists AT LEAST one fresh entry
-            foreach (var customerEvent in customerEvents)
+            foreach (var cEvent in customerEvents)
             {
-                DateTime latestDate = customerEvent.DateOfEvent;
+                DateTime latestDate = cEvent.DateOfEvent;
                 if (latestDate >= stalenessLimit) { return true; }
             }
 
             // this code will only ever run if there is no fresh entry
-            _dataQualityError = new DataQualityError(DateTime.Today, 1, $"No new data has been registered since {stalenessLimit}");
+            _dataQualityError = new DataQualityError(DateTime.Today, 1, $"DataFreshnessError: No new data has been registered since {stalenessLimit}");
             _dataQualityErrors.Add(_dataQualityError);
 
             return false;
@@ -129,14 +129,14 @@ namespace AndelEnergiHovedopgave.Services
             DateTime stalenessLimit = StalenessLimit(1);
 
             // there exists AT LEAST one fresh entry
-            foreach (var customerEvent in _customerEvents)
+            foreach (var cEvent in _customerEvents)
             {
-                DateTime latestDate = customerEvent.DateOfEvent;
+                DateTime latestDate = cEvent.DateOfEvent;
                 if (latestDate >= stalenessLimit) { return true; }
             }
 
             // this code will only ever run if there is no fresh entry
-            _dataQualityError = new DataQualityError(DateTime.Today, 1, $"No new data has been registered since {stalenessLimit}");
+            _dataQualityError = new DataQualityError(DateTime.Today, 1, $"DataFreshnessError: No new data has been registered since {stalenessLimit}");
             _dataErrorService.Insert(_dataQualityError);
 
             return false;
@@ -149,13 +149,13 @@ namespace AndelEnergiHovedopgave.Services
         /// <returns>The list of recorded data quality errors.</returns>
         public virtual List<DataQualityError> NullValues(List<CustomerEvent> customerEvents)
         {
-            foreach (var customerEvent in customerEvents)
+            foreach (var cEvent in customerEvents)
             {
                 // only SalesChannelId is allowed to be nullable, so check only that
-                if (customerEvent.SalesChannelId is null)
+                if (cEvent.SalesChannelId is null)
                 {
-                    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, 
-                        $"Null value registered in {customerEvent.Id}");
+                    _dataQualityError = new DataQualityError(DateTime.Today, cEvent.Id, 1, 
+                        $"CompletenessError: Null value registered in {cEvent.Id}");
                     _dataQualityErrors.Add(_dataQualityError);
                 }
                 // OrignalEventReason and OriginalEventType are technically nullable but
@@ -170,22 +170,64 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="customerEvents"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public virtual DataQualityError Outlier(List<CustomerEvent> customerEvents)
+        public virtual List<DataQualityError> Outlier(List<CustomerEvent> customerEvents)
         {
             //if (date < DateTime.Today && date > ageLimit) { return error; }
             throw new NotImplementedException();
         }
-        
+
         /// <summary>
-        /// Validity tests, checks if updated datasets conform to the system's
-        /// standards.
+        /// Validates customer events and identifies data quality errors.
         /// </summary>
-        /// <param name="customerEvents"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public virtual DataQualityError Validity(List<CustomerEvent> customerEvents)
+        /// <param name="customerEvents">The customer events to validate.</param>
+        /// <returns>A list of data quality errors found during validation.</returns>
+        public virtual List<DataQualityError> Validity(List<CustomerEvent> customerEvents)
         {
-            throw new NotImplementedException();
+            foreach (var cEvent in customerEvents)
+            {
+                if (cEvent.Count <= 0)
+                {
+                    _dataQualityError = new DataQualityError(DateTime.Today, 1,
+                        $"ValidityError: CustomerEvent with a count of 0.");
+                    _dataQualityErrors.Add(_dataQualityError);
+
+                }
+                //if (cEvent.CustomerTypeId != 0 && cEvent.CustomerTypeId != 1)
+                //{
+                //    _dataQualityError = new DataQualityError(DateTime.Today, 1, 
+                //        $"CustomerType must be either {CustomerTypes.Types.Private} or {CustomerTypes.Types.Business}");
+                //    _dataQualityErrors.Add(_dataQualityError);
+                //}
+                //if (cEvent.EventReasonId != 0 && cEvent.EventReasonId != 1 && cEvent.EventReasonId != 2)
+                //{
+                //    _dataQualityError = new DataQualityError(DateTime.Today, 1,
+                //        $"EventReason must be either {EventReasonTypes.EventReasonType.MoveIn}, " +
+                //        $"{EventReasonTypes.EventReasonType.MoveOut} or {EventReasonTypes.EventReasonType.ChangeSupplier}");
+                //    _dataQualityErrors.Add(_dataQualityError);
+                //}
+                //if (cEvent.EventTypeId != 0 && cEvent.EventTypeId != 1)
+                //{
+                //    _dataQualityError = new DataQualityError(DateTime.Today, 1,
+                //        $"EventType must be either {EventTypes.Types.GA} or {EventTypes.Types.CH}");
+                //    _dataQualityErrors.Add(_dataQualityError);
+                //}
+                //if (cEvent.ProductAreaId != 0 && cEvent.ProductAreaId != 1 && cEvent.ProductAreaId != 2)
+                //{
+                //    _dataQualityError = new DataQualityError(DateTime.Today, 1,
+                //        $"ProductArea must be either {ProductAreaTypes.ProductType.Gas}, " +
+                //        $"{ProductAreaTypes.ProductType.Power} or {ProductAreaTypes.ProductType.PowerAndGas}");
+                //    _dataQualityErrors.Add(_dataQualityError);
+                //}
+                //if (cEvent.SalesChannelId != 1 && cEvent.SalesChannelId != 2 && cEvent.SalesChannelId != 3)
+                //{
+                //    _dataQualityError = new DataQualityError(DateTime.Today, 1,
+                //        $"SalesChannel must be either {SalesChannelTypes.SalesChannelType.Fliers}, " +
+                //        $"{SalesChannelTypes.SalesChannelType.Campaign} or " +
+                //        $"{SalesChannelTypes.SalesChannelType.Recommendation}");
+                //    _dataQualityErrors.Add(_dataQualityError);
+                //}
+            }
+            return _dataQualityErrors;
         }
         #endregion
 

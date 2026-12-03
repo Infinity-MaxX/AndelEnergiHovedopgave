@@ -8,6 +8,7 @@ namespace AndelEnergiHovedopgave.Enumerations
     {
         public enum SalesChannelType
         {
+            UNKNOWN,
             Fliers,
             Campaign,
             Recommendation
