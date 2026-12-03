@@ -96,7 +96,8 @@ namespace AndelEnergiHovedopgave.Services
             }
 
             // this code will only ever run if there is no fresh entry
-            _dataQualityError = new DataQualityError(DateTime.Today, 1, $"DataFreshnessError: No new data has been registered since {stalenessLimit}");
+            _dataQualityError = new DataQualityError(DateTime.Today, 1, 
+                $"DataFreshnessError: No new data has been registered since {stalenessLimit}");
             _dataQualityErrors.Add(_dataQualityError);
 
             return false;
@@ -136,7 +137,8 @@ namespace AndelEnergiHovedopgave.Services
             }
 
             // this code will only ever run if there is no fresh entry
-            _dataQualityError = new DataQualityError(DateTime.Today, 1, $"DataFreshnessError: No new data has been registered since {stalenessLimit}");
+            _dataQualityError = new DataQualityError(DateTime.Today, 1, 
+                $"DataFreshnessError: No new data has been registered since {stalenessLimit}");
             _dataErrorService.Insert(_dataQualityError);
 
             return false;
@@ -161,6 +163,31 @@ namespace AndelEnergiHovedopgave.Services
                 // OrignalEventReason and OriginalEventType are technically nullable but
                 // are unimportant, and so tests are unnecessary for those properties
             }
+            return _dataQualityErrors;
+        }
+
+        /// <summary>
+        /// Checks customer events for missing SalesChannelId values and records completeness errors.
+        /// </summary>
+        /// <returns>The recorded data quality errors.</returns>
+        public virtual List<DataQualityError> NullValues()
+        {
+            // call on database service
+            _customerEvents = _customerService.GetAll();
+
+            foreach (var cEvent in _customerEvents)
+            {
+                // only SalesChannelId is allowed to be nullable, so check only that
+                if (cEvent.SalesChannelId is null)
+                {
+                    _dataQualityError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
+                        $"CompletenessError: Null value registered in {cEvent.Id}");
+                    _dataErrorService.Insert(_dataQualityError);
+                }
+                // OrignalEventReason and OriginalEventType are technically nullable but
+                // are unimportant, and so tests are unnecessary for those properties
+            }
+            // need to figure out what to return as this is a database, not a repository
             return _dataQualityErrors;
         }
 
@@ -227,6 +254,29 @@ namespace AndelEnergiHovedopgave.Services
                 //    _dataQualityErrors.Add(_dataQualityError);
                 //}
             }
+            return _dataQualityErrors;
+        }
+
+        /// <summary>
+        /// Validates customer events and records data quality errors for events with
+        /// a count of zero or less.
+        /// </summary>
+        /// <returns>A list of data quality errors found during validation.</returns>
+        public virtual List<DataQualityError> Validity()
+        {
+            // call on database service
+            _customerEvents = _customerService.GetAll();
+
+            foreach (var cEvent in _customerEvents)
+            {
+                if (cEvent.Count <= 0)
+                {
+                    _dataQualityError = new DataQualityError(DateTime.Today, 1,
+                        $"ValidityError: CustomerEvent with a count of 0.");
+                    _dataErrorService.Insert(_dataQualityError);
+                }
+            }
+            // need to figure out what to return as this is a database, not a repository
             return _dataQualityErrors;
         }
         #endregion
