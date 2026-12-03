@@ -68,6 +68,10 @@ namespace AndelEnergiHovedopgave.Services
                                 CustomerEvent foundEvent = new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
                                 foundEvent.OriginalEventReason = _eventReasonService.GetById(eventReasonId).Reason;
                                 foundEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
+                                foundEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
+                                foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
+                                foundEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
+
                                 customerEvents.Add(foundEvent);
 
                             }
@@ -229,6 +233,9 @@ namespace AndelEnergiHovedopgave.Services
                             foundCustomerEvent = new CustomerEvent(foundId, dateOfEvent,productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
                             foundCustomerEvent.OriginalEventReason = _eventReasonService.GetById(eventReasonId).Reason;
                             foundCustomerEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
+                            foundCustomerEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
+                            foundCustomerEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
+                            foundCustomerEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
                         }
                     }
                 }
@@ -270,6 +277,9 @@ namespace AndelEnergiHovedopgave.Services
                             CustomerEvent foundEvent= new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
                             foundEvent.OriginalEventReason = _eventReasonService.GetById(eventReasonId).Reason;
                             foundEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
+                            foundEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
+                            foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
+                            foundEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
                             customerEvents.Add(foundEvent);
 
                         }
@@ -313,6 +323,9 @@ namespace AndelEnergiHovedopgave.Services
                             CustomerEvent foundEvent = new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
                             foundEvent.OriginalEventReason = _eventReasonService.GetById(eventReasonId).Reason;
                             foundEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
+                            foundEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
+                            foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
+                            foundEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
                             customerEvents.Add(foundEvent);
                         }
                     }
@@ -394,6 +407,9 @@ namespace AndelEnergiHovedopgave.Services
                         CustomerEvent foundEvent = new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
                         foundEvent.OriginalEventReason = _eventReasonService.GetById(eventReasonId).Reason;
                         foundEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
+                        foundEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
+                        foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
+                        foundEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
                         customerEvents.Add(foundEvent);
                     }
 
