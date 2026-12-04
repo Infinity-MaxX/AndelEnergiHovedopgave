@@ -14,7 +14,6 @@ namespace AndelEnergiHovedopgave.Services
 
             List<T> importedObjects = JsonSerializer.Deserialize<List<T>>(jason);
 
-
             return importedObjects;
 
         }

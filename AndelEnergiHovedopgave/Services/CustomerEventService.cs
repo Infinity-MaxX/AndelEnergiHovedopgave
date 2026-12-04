@@ -10,7 +10,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace AndelEnergiHovedopgave.Services
 {
     public class CustomerEventService : ICustomerEventService
-    {  
+    {
         private string _connectionString;
         private readonly ICustomerTypeService _customerTypeService;
         private readonly ISalesChannelService _salesChannelService;
@@ -23,6 +23,7 @@ namespace AndelEnergiHovedopgave.Services
         private string getAll = "SELECT * FROM CustomerEvents";
         private string insert = "INSERT INTO CustomerEvents (DateOfEvent, ProductAreaId, CustomerTypeId, EventTypeId, SalesChannelId, EventReasonId, EventCount) VALUES (@DateOfEvent,  @ProductAreaId, @CustomerTypeId, @EventTypeId, @SalesChannelId, @EventReasonId, @EventCount)";
         private string delete = "DELETE FROM CustomerEvents  WHERE Id = @Id";
+
 
         //Search queries
         private string getById = "SELECT * FROM CustomerEvents  WHERE Id = @Id";
