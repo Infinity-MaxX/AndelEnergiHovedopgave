@@ -1,4 +1,5 @@
 import DataQualityErrorCard from "./DataQualityErrorCard";
+import ToolMonthName from "./ToolMonthName";
 
 function RegistratedQualityError({ errors=[] })
 {
@@ -13,7 +14,7 @@ function RegistratedQualityError({ errors=[] })
             const month = date.getMonth() + 1;
             const year = date.getFullYear();
 
-            const groupName = month + ' ' + year;
+            const groupName = ToolMonthName(month) + ' ' + year;
 
             if (!groups[groupName]) {
                 groups[groupName] = [];
