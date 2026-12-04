@@ -1,5 +1,6 @@
 import getSeverityText from "./ToolSeverityText";
 import ErrorDetailCard from './ErrorDetailCard.jsx';
+import getFormatedDate from "./ToolDateFormating.js";
 import { useState } from 'react';
 
 
@@ -16,7 +17,7 @@ function ErrorCard({ error })
                 {error.errorType}
             </span>
             <span>
-                {error.registrationDate}
+                {getFormatedDate({ registrationDate: error.registrationDate })}
             </span>
             <span>
                 severity: {getSeverityText(error.severityId)}
