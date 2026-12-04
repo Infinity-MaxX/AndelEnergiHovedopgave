@@ -32,7 +32,7 @@ export const dataQualityErrorAPI = createApi({
             }),
             fetchSeverityCount: builder.query({
                 query: (severityTypeCount) =>({
-                    url: `api/severity_type_count/${severityTypeCount}`,
+                    url: `api/DataQualityError/severity_type_count/${severityTypeCount}`,
                     method:"GET"
                 })
             })

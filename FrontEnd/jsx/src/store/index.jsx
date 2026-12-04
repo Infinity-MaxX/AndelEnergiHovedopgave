@@ -5,7 +5,6 @@ import {configureStore} from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
 import {dataQualityErrorAPI} from './apis/dataQualityErrorAPI'
 import {customerEventAPI} from './apis/customerEventAPI'
-//import {customerEventAPI} from './apis/customerEventAPI'
 
 export const store= configureStore({
     reducer:{

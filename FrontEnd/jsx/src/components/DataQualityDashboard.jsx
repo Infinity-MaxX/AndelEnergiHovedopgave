@@ -2,6 +2,7 @@
 //import dataQualityErrors from '../mockdata/DataQualityErrors';
 import RegistratedQualityError from './RegistratedQualityError';
 import { useFetchAllQualityErrorsQuery } from '../store';
+import   ErrorCountOverview from './ErrorCountOverview';
 
 function DataQualityDashboard()
 {
@@ -11,14 +12,15 @@ function DataQualityDashboard()
         return <div>Loading;</div>
     }
     else if (error) {
-        return <div>Error loading movies.</div>;
+        return <div>Error loading quality errors.</div>;
     }
     
     return (
 
         <div>
 
-            <h1>Datakvalitet Resultater</h1>
+            <h1>Quality Errors</h1>
+            <ErrorCountOverview />
             <RegistratedQualityError
                 errors={data??[]}
             />

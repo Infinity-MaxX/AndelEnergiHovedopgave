@@ -2,7 +2,9 @@ import DataQualityErrorCard from "./DataQualityErrorCard";
 
 function RegistratedQualityError({ errors=[] })
 {
-    const errorGroupesByMonth = errors.reduce(
+    // Sort the errors by registration date in descending order
+    const sortedErrors = [...errors].sort((a, b) => new Date(b.registrationDate) - new Date(a.registrationDate));
+    const errorGroupesByMonth = sortedErrors.reduce(
 
         (groups, error) => {
 
@@ -29,8 +31,6 @@ function RegistratedQualityError({ errors=[] })
     console.log("month"+errorGroupesByMonth);
     return (
     <div>
-        <h1>Quality Errors</h1>
-
         {Object.entries(errorGroupesByMonth).map(
             ([groupName, errorsInGroup]) => (
 
