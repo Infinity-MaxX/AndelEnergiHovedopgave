@@ -4,6 +4,8 @@ using AndelEnergiHovedopgave.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Numerics;
+using Numerics.NET;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace AndelEnergiHovedopgave.Services
@@ -210,9 +212,23 @@ namespace AndelEnergiHovedopgave.Services
         /// <exception cref="NotImplementedException"></exception>
         public virtual List<DataQualityError> Outlier(List<CustomerEvent> customerEvents)
         {
-            //if (date < DateTime.Today && date > ageLimit) { return error; }
-            throw new NotImplementedException();
+            // handling outliers means first deciding whether the extreme value reflects a
+            // real phenomenon or a DATA QUALITY ERROR. from there, treat the outlier. the
+            // right treatment depends on the cause of the outlier and the goal of the analysis.
+            // treatments are usually: removal, capping, transformation, or retention.
+
+            // you want an ARRAY of datapoints in order to make IQR work
+            double[] dataPoint = { 1, 2, 3, 4, 5, 6 };
+            double findMean = Numerics.NET.Statistics.Stats.Mean(customerEvents);
+            double findStd = Numerics.NET.Statistics.Stats.StandardDeviation(customerEvents);
+            double zScore = (dataPoint[1] - findMean) / findStd;
+            double iqr = Numerics.NET.Statistics.Stats.InterQuartileRange(dataPoint);
+
+
+            return new List<DataQualityError>();
         }
+
+        //if (date < DateTime.Today && date > ageLimit) { return error; }
 
         /// <summary>
         /// Validates customer events and identifies data quality errors.
