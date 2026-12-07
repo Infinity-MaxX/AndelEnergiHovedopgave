@@ -14,7 +14,7 @@ export const store= configureStore({
         [customerFlowStatisticsAPI.reducerPath]:customerFlowStatisticsAPI.reducer,
     },
     middleware: (getDefaultMiddleware)=>
-        getDefaultMiddleware().concat(dataQualityErrorAPI.middleware).concat(customerEventAPI.middleware)
+        getDefaultMiddleware().concat(dataQualityErrorAPI.middleware).concat(customerEventAPI.middleware).concat(customerFlowStatisticsAPI.middleware)
 })
 
 setupListeners(store.dispatch)

@@ -6,10 +6,10 @@ namespace RestServiceAndelEnergi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class CustomerFlowStatistics : Controller
+    public class CustomerFlowStatisticsController : Controller
     {
         private readonly ICustomerFlowStatistics _customerFlowStatistics;
-        public CustomerFlowStatistics(ICustomerFlowStatistics customerFlowStatistics)
+        public CustomerFlowStatisticsController(ICustomerFlowStatistics customerFlowStatistics)
         {
             _customerFlowStatistics = customerFlowStatistics;
         }
