@@ -5,11 +5,13 @@ import {configureStore} from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
 import {dataQualityErrorAPI} from './apis/dataQualityErrorAPI'
 import {customerEventAPI} from './apis/customerEventAPI'
+import {customerFlowStatisticsAPI} from './apis/CustomerFlowStatisticsAPI'
 
 export const store= configureStore({
     reducer:{
         [dataQualityErrorAPI.reducerPath]:dataQualityErrorAPI.reducer,
         [customerEventAPI.reducerPath]:customerEventAPI.reducer,
+        [customerFlowStatisticsAPI.reducerPath]:customerFlowStatisticsAPI.reducer,
     },
     middleware: (getDefaultMiddleware)=>
         getDefaultMiddleware().concat(dataQualityErrorAPI.middleware).concat(customerEventAPI.middleware)
@@ -35,3 +37,7 @@ export{
     useFetchCustomerEventByReasonQuery,
     useFetchCustomerEventByChannelQuery
 } from './apis/customerEventAPI'
+
+export{
+    useFetchCustomerFlowStatisticsQuery
+} from './apis/CustomerFlowStatisticsAPI'
