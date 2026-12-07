@@ -13,6 +13,7 @@ var connectionString = builder.Configuration.GetConnectionString(connectionStrin
 //builder.Services.AddSingleton<IDataQualityErrorService, DataQualityErrorService>();
 builder.Services.AddSingleton<ICustomerEventService>(_ => new CustomerEventService(connectionString));
 builder.Services.AddSingleton<IDataQualityErrorService>(_ => new DataQualityErrorService(connectionString));
+builder.Services.AddSingleton<ICustomerFlowStatistics>(_ => new CustomerFlowStatistics(connectionString));
 
 // Add services to the container.
 builder.Services.AddControllers();
