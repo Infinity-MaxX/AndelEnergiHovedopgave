@@ -6,7 +6,7 @@ using System.Text;
 
 namespace AndelEnergiHovedopgave.Services
 {
-    public class CustomerFlowStatistics
+    public class CustomerFlowStatistics:ICustomerFlowStatistics
     {
         private string _connectionString;
         //The calculations use 1.2 milion as the count
@@ -18,6 +18,12 @@ namespace AndelEnergiHovedopgave.Services
             _customerEventService = new CustomerEventService(_connectionString);
         }
 
+        /// <summary>
+        /// Calculates the percentage change in the customer base for the specified event type and month.
+        /// </summary>
+        /// <param name="eventTypeId">The identifier of the event type to include.</param>
+        /// <param name="date">The date whose year and month determine the period.</param>
+        /// <returns>The total event count for the event type, expressed as a percentage of the customer base.</returns>
         public double CalculateProcentageChangeInCustomerBase(int eventTypeId, DateTime date) 
         {
             DateTime convertedDate = new DateTime(date.Year, date.Month, 1);
@@ -31,14 +37,24 @@ namespace AndelEnergiHovedopgave.Services
             return (totalCount / _customerBase) * 100;
         }
 
-        public List<double> CalculatePercentageForTheYear(int eventTypeId, int year)
+        /// <summary>
+        /// Calculates the customer-base percentage change for each of the last 12 complete months.
+        /// </summary>
+        /// <remarks>Each key represents the first day of a month within the 12-month period ending with
+        /// the most recently completed month.</remarks>
+        /// <param name="eventTypeId">The identifier of the event type used to calculate the percentages.</param>
+        /// <returns>A dictionary mapping each month start date to the percentage change in the customer base.</returns>
+        public Dictionary<DateTime, double> CalculatePercentageForLast12Months(int eventTypeId)
         {
-            var percentages = new List<double>();
+            var percentages = new Dictionary<DateTime, double>();
 
-            for (int month = 1; month <= 12; month++)
+            DateTime latestCompleteMonth = new DateTime (DateTime.Now.Year, DateTime.Now.Month, 1).AddMonths(-1);
+
+            for (int monthsBack= 11; monthsBack >= 0; monthsBack--)
             {
-                DateTime date = new DateTime(year, month, 1);
-                double percentageChange = CalculateProcentageChangeInCustomerBase(eventTypeId, date);
+                DateTime month = latestCompleteMonth.AddMonths(-monthsBack);
+                double percentageChange = CalculateProcentageChangeInCustomerBase(eventTypeId, month);
+                percentages.Add(month, percentageChange);
             }
             return percentages;
         }
