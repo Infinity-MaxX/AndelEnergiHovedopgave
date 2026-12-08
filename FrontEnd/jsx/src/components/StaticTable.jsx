@@ -20,6 +20,7 @@ function StatisticDashboard({EventType})
                     <tr>
                         <th></th>
                         {Object.entries(data || {}).map(([month]) => (
+                            
                             <th key={month}>{getFormatedDate({registrationDate:month})}</th>
                         ))}
                     </tr>

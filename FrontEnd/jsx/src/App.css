@@ -133,6 +133,7 @@
   background-color: #ffffff;
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   margin-top: 30px;
+  font-size: 15px;
 }
 .statistics_table_EventType
 {
@@ -143,12 +144,12 @@
 
 .statistics_table thead th
 {
-  padding: 10px;
+  padding: 5px;
   border-bottom: 2px solid #000000;
   border-top: 2px solid #000000;
   border-right: 1px solid #000000;
   border-left: 1px solid #000000;
-  background-color: #3f8f20;
+  background-color: #00856fd1;
   color: #ffffff;
   text-align: center;
   width: 100px;
@@ -172,13 +173,72 @@
 {
   font-weight: normal;
   color: #ffffff;
-  background-color: #55b332;
   padding-left: 10px;
 }
 .statistics_table_percentage
 {
-  background-color: #dcebd5;
+  background-color: #cdfff776;
   color: #1f2937;
   padding-left: 10px;
+}
+/* CSS for the dashboard layout */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+/* CSS for the dashboard header */
+.dashboard_navbar {
+  font-size: 24px;
+  margin-bottom: 20px auto;
+  display: flex;
+  justify-content: center;
+  border-radius: 10px;
+  overflow:hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  width: fit-content;
+}
+.dashboard_header{
+  display: flex;
+  align-items: center;
+  gap: 50px;
+  padding: 20px 30px;
+  margin-bottom: 30px;
+}
+.dashboard_logo{
+  font-size: 28px;
+  font-weight: bold;
+  color: #00856fd1;
+  text-align: left;
+}
+.dashboard_tab{
+  border-right: 1px solid;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 16px;
+  color: white;
+
+}
+.dashboard_tab.active{
+  color:white;
+  font-weight:bold;
+  background-color: #00856fd1;
+}
+
+/*cass for dashboard titles*/
+.dashboar_title{
+  font-family:Verdana, Geneva, Tahoma, sans-serif;
+  padding-bottom: 15px;
+}
+
+.dashboar_title dataQuality{
+text-align: center;
+}
+
+.dashboar_title Statistic{
+    text-align: left;
+
 }
 

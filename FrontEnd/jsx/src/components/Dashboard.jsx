@@ -8,20 +8,27 @@ function Dashboard() {
 
   return (
     <div>
-      <div className="dashboard_navbar">
-        <button 
-            className={activeView === "statistics" ? "active" : ""}
-            onClick={() => setActiveView("statistics")}>Statistics
-            </button>
-        <button 
-            className={activeView === "qualityErrors" ? "active" : ""}
-            onClick={() => setActiveView("qualityErrors")}>Error Registration</button>
-      </div>
-      <div className="dashboard-content">
-        {activeView === "statistics" && <StatisticDashboard />}
-        {activeView === "qualityErrors" && <DataQualityDashboard />}
-      </div>
+        <div className="dashboard_header">
+            <div className="dashboard_logo">
+                <p>Andel Energi</p> Overview
+            </div>
+            <div className="dashboard_navbar">
+                <button 
+                    className={activeView === "statistics" ? "dashboard_tab active" : ""}
+                    onClick={() => setActiveView("statistics")}>Statistics
+                </button>
+                <button 
+                    className={activeView === "qualityErrors" ? "dashboard_tab active" : ""}
+                    onClick={() => setActiveView("qualityErrors")}>Error Registration
+                </button>
+            </div>
+        </div>
+        <div className="dashboard-content">
+            {activeView === "statistics" && <StatisticDashboard />}
+            {activeView === "qualityErrors" && <DataQualityDashboard />}
+        </div>
 
+        
     </div>
   );
 }

@@ -18,7 +18,7 @@ function DataQualityDashboard()
     return (
 
         <div>
-            <h1>Quality Errors</h1>
+            <h1 className="dashboar_title dataQuality">Registered quality errors </h1>
             <ErrorCountOverview />
             <RegistratedQualityError
                 errors={data??[]}

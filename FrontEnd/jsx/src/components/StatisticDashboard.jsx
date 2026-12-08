@@ -4,8 +4,8 @@ function StatisticDashboard()
 {
     return(
         <div>
-        <h1>Customer Flow Statistics</h1>,
-            <StaticTable EventType={1} />,
+            <h1 className='dashboar_title Statistic'>Customer Flow Statistics</h1>
+            <StaticTable EventType={1} />
             <StaticTable EventType={2} />
         </div>
 
