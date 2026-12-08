@@ -1,5 +1,6 @@
 import {useFetchCustomerFlowStatisticsQuery} from '../store/apis/CustomerFlowStatisticsAPI'
 import getFormatedDate from "./ToolDateFormating.js";
+import getEventTypeName from "./ToolEventTypeText.js";
 
 
 function StatisticDashboard({EventType})
@@ -11,6 +12,7 @@ function StatisticDashboard({EventType})
     if (error) {
         return <div>Error loading statistics.</div>;
     }
+    console.log("data", data);
     return(
             <div>
             <table className="statistics_table">
@@ -25,10 +27,10 @@ function StatisticDashboard({EventType})
                 <tbody>
                     <tr className="statistics_table_percentage">
                         <td className="statistics_table_EventType">
-                            Event Type: {EventType}
+                            {getEventTypeName({eventTypeId:EventType})}
                         </td>
-                        {Object.entries(data || {}).map(([month,percentage]) => (
-                        <td>
+                        {Object.entries(data || {}).map(([month,percentage,index]) => (
+                        <td key={index}>
                         {
                              percentage === 0? "No data available" : percentage.toFixed(4) + "%"
                         }

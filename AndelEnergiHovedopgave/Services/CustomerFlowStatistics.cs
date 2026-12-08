@@ -24,7 +24,7 @@ namespace AndelEnergiHovedopgave.Services
         /// <param name="eventTypeId">The identifier of the event type to include.</param>
         /// <param name="date">The date whose year and month determine the period.</param>
         /// <returns>The total event count for the event type, expressed as a percentage of the customer base.</returns>
-        public double CalculateProcentageChangeInCustomerBase(int eventTypeId, DateTime date) 
+        private double CalculateProcentageChangeInCustomerBase(int eventTypeId, DateTime date) 
         {
             DateTime convertedDate = new DateTime(date.Year, date.Month, 1);
             List<CustomerEvent> foundEvents = _customerEventService.GetByDate(convertedDate);

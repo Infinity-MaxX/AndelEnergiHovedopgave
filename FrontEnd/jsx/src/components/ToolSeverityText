@@ -16,7 +16,6 @@ function getSeverityText(severityId)
         default:
             return 'Unknown';
     }
-
 }
 
 export default getSeverityText;
