@@ -12,7 +12,6 @@ function StatisticDashboard({EventType})
     if (error) {
         return <div>Error loading statistics.</div>;
     }
-    console.log("data", data);
     return(
             <div>
             <table className="statistics_table">

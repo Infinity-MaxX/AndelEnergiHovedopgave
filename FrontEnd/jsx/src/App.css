@@ -242,3 +242,15 @@ text-align: center;
 
 }
 
+/*Css of flowchart*/
+.flow_chart_collection{
+  display: flex;
+  justify-content: center;
+  gap:20px;
+  margin-bottom: 40px;
+  flex-wrap:wrap;
+}
+.statistics_chart_card{
+  padding: 15px;
+  width: 29%;
+}
