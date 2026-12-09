@@ -9,7 +9,7 @@ function DataQualityDashboard()
     const{data, error, isFetching} = useFetchAllQualityErrorsQuery();
     
     if (isFetching) {
-        return <div>Loading;</div>
+        return <div>Indlæser...</div>
     }
     else if (error) {
         return <div>Error loading quality errors.</div>;
@@ -18,7 +18,7 @@ function DataQualityDashboard()
     return (
 
         <div>
-            <h1 className="dashboar_title dataQuality">Registered quality errors </h1>
+            <h1 className="dashboar_title dataQuality">Datakvalitets fejl </h1>
             <ErrorCountOverview />
             <RegistratedQualityError
                 errors={data??[]}

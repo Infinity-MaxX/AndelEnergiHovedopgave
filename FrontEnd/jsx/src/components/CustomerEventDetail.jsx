@@ -9,7 +9,7 @@ function CustomerEventDetail(customerEvent)
      */
     const { data,error,isLoading } = useFetchCustomerEventByIdQuery(customerEvent.id);
     if (isLoading) {
-        return <div>Loading...</div>;
+        return <div>Indlæser...</div>;
     }
     if (error) {
         return <div>Error: {error.message}</div>;
@@ -19,12 +19,12 @@ function CustomerEventDetail(customerEvent)
     return(
         <div className="customer_detail_card">
             <h3>Event Details</h3>
-            <p><strong>Date of Event:</strong> {getFormatedDate({ registrationDate: data.Month })}</p>
-            <p><strong>Customer:</strong> {data.originalCustomerType}</p>
-            <p><strong>Product:</strong> {data.originalProductArea}</p>
+            <p><strong>Dato for event:</strong> {getFormatedDate({ registrationDate: data.Month })}</p>
+            <p><strong>Kunde:</strong> {data.originalCustomerType}</p>
+            <p><strong>Produkt:</strong> {data.originalProductArea}</p>
             <p><strong>Event:</strong> {data.EventType}, {data.EventReason} </p>
-            <p><strong>Sales Channel:</strong> {data.originalSalesChannel}</p>
-            <p><strong>Count:</strong> {data.Count}</p>
+            <p><strong>Salgskanal:</strong> {data.originalSalesChannel}</p>
+            <p><strong>Antal:</strong> {data.Count}</p>
         </div>
     )
 }

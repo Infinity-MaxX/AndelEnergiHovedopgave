@@ -7,7 +7,7 @@ function StatisticDashboard({EventType})
 {
     const{data, error, isFetching} = useFetchCustomerFlowStatisticsQuery(EventType);
     if (isFetching) {
-        return <div>Loading...</div>;
+        return <div>Indlæser...</div>;
     }
     if (error) {
         return <div>Error loading statistics.</div>;

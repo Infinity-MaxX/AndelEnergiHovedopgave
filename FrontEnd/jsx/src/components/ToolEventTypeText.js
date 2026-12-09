@@ -5,7 +5,7 @@ function getEventTypeText({eventTypeId}) {
         case 2:
             return "CH";
         default:
-            return "Unknown";
+            return "Ukendt";
     }
 }
 

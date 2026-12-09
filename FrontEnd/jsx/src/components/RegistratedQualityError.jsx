@@ -29,7 +29,6 @@ function RegistratedQualityError({ errors=[] })
         {}
 
     );
-    console.log("month"+errorGroupesByMonth);
     return (
     <div>
         {Object.entries(errorGroupesByMonth).map(

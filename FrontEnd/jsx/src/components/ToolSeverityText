@@ -5,16 +5,16 @@ function getSeverityText(severityId)
     switch (severityId)
     {
         case 1:
-            return 'High';
+            return 'Høj';
 
         case 2:
             return 'Medium';
 
         case 3:
-            return 'Low';
+            return 'Lav';
 
         default:
-            return 'Unknown';
+            return 'Ukendt';
     }
 }
 

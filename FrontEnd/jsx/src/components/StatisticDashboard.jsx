@@ -5,7 +5,7 @@ function StatisticDashboard()
 {
     return(
         <div>
-            <h1 className='dashboar_title Statistic'>Customer Flow Statistics</h1>
+            <h1 className='dashboar_title Statistic'>Kunde bevægelse</h1>
 
             <StatisticsLineChart></StatisticsLineChart>
 

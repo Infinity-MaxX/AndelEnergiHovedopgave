@@ -15,11 +15,11 @@ function Dashboard() {
             <div className="dashboard_navbar">
                 <button 
                     className={activeView === "statistics" ? "dashboard_tab active" : ""}
-                    onClick={() => setActiveView("statistics")}>Statistics
+                    onClick={() => setActiveView("statistics")}>Statestik
                 </button>
                 <button 
                     className={activeView === "qualityErrors" ? "dashboard_tab active" : ""}
-                    onClick={() => setActiveView("qualityErrors")}>Error Registration
+                    onClick={() => setActiveView("qualityErrors")}>Fejl registering
                 </button>
             </div>
         </div>
