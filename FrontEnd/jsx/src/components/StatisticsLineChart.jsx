@@ -24,7 +24,7 @@ function StatisticsLineChart(){
     return (
         <div className="flow_chart_collection">
             <FlowChart 
-            title="TilFLyttere"
+            title="Tilflyttere"
             data={chartData}
             datakeys={[{key:"GA",color:"#00cc99"}]}
             />
