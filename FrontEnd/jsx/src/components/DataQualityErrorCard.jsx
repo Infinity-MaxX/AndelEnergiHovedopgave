@@ -20,7 +20,7 @@ function ErrorCard({ error })
                 {getFormatedDate({ registrationDate: error.registrationDate })}
             </span>
             <span>
-                severity: {getSeverityText(error.severityId)}
+                Risikoniveau: {getSeverityText(error.severityId)}
             </span>
             <span>
                 {expanded ? '▲' : '▼'}

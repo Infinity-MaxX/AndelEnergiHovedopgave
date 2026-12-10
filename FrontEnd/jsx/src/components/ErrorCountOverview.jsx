@@ -16,13 +16,13 @@ function ErrorCountOverview() {
     return (
         <div className="error_count_overview">
             <div className="error_severity_count severity_1_count">
-                <p>{severity1} {ToolSeverityText(1)} privoritet </p>
+                <p>{severity1} {ToolSeverityText(1)} prioritet </p>
             </div>
             <div className="error_severity_count severity_2_count">
-                <p>{severity2} {ToolSeverityText(2)} privoritet </p>
+                <p>{severity2} {ToolSeverityText(2)} prioritet </p>
             </div>
             <div className="error_severity_count severity_3_count">
-                <p>{severity3} {ToolSeverityText(3)} privoritet </p>
+                <p>{severity3} {ToolSeverityText(3)} prioritet </p>
             </div>
         </div>
     );

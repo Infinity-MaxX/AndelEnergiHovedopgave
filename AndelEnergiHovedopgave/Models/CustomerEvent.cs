@@ -76,7 +76,7 @@ namespace AndelEnergiHovedopgave.Models
         /// <summary>
         /// Initializes a customer event with its date, classification, source details, and count.
         /// </summary>The date of the event.The identifier of the customer type.The identifier of the product area.The identifier of the sales channel.The original event type.The original reason for the event.The number of events.
-        public CustomerEvent(DateTime dateOfEvent, int customerTypeId, int productAreaId, int salesChannelId, string originalProductArea,string originalCustomerType,string originalEventType, string originalSalesChannel, string originalEventReason, int count)
+        public CustomerEvent(DateTime dateOfEvent, int customerTypeId, int productAreaId, int? salesChannelId, string originalProductArea,string originalCustomerType,string originalEventType, string originalSalesChannel, string originalEventReason, int count)
         {
 
             DateOfEvent = dateOfEvent;
