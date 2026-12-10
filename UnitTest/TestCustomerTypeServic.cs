@@ -72,7 +72,7 @@
         {
             //Arrange
             ICustomerTypeService ct = new CustomerTypeService(Secret.TestConnectionString);
-            CustomerType type = new CustomerType("Test");
+            CustomerType type = new CustomerType("TestCustomerType");
 
             //Act
             ct.Insert(type);

@@ -1,11 +1,30 @@
-//This components shows the overview of how many errors that has been detekstet this month
-//and whitch test it refers too
+//This components sends the data to the RegistratesQualityError
+//import dataQualityErrors from '../mockdata/DataQualityErrors';
+import RegistratedQualityError from './RegistratedQualityError';
+import { useFetchAllQualityErrorsQuery } from '../store';
+import   ErrorCountOverview from './ErrorCountOverview';
+
 function DataQualityDashboard()
 {
-    return(
+    const{data, error, isFetching} = useFetchAllQualityErrorsQuery();
+    
+    if (isFetching) {
+        return <div>Indlæser...</div>
+    }
+    else if (error) {
+        return <div>Error loading quality errors.</div>;
+    }
+    
+    return (
+
         <div>
-            <h1>Datakvalitet resultater</h1>
+            <h1 className="dashboar_title dataQuality">Datakvalitets fejl </h1>
+            <ErrorCountOverview />
+            <RegistratedQualityError
+                errors={data??[]}
+            />
         </div>
+
     );
 
 }

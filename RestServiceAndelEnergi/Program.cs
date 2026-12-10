@@ -13,12 +13,24 @@ var connectionString = builder.Configuration.GetConnectionString(connectionStrin
 //builder.Services.AddSingleton<IDataQualityErrorService, DataQualityErrorService>();
 builder.Services.AddSingleton<ICustomerEventService>(_ => new CustomerEventService(connectionString));
 builder.Services.AddSingleton<IDataQualityErrorService>(_ => new DataQualityErrorService(connectionString));
+builder.Services.AddSingleton<ICustomerFlowStatistics>(_ => new CustomerFlowStatistics(connectionString));
 
 // Add services to the container.
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
+
+string allowGet = "allowGet";
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(allowGet,
+                policy =>
+                    policy.WithOrigins("http://localhost:3000")
+                    .WithMethods("GET")
+                    .AllowAnyHeader());
+});
 
 var app = builder.Build();
 
@@ -31,6 +43,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors(allowGet);
 
 app.UseAuthorization();
 

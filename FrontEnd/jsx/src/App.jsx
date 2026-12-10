@@ -1,15 +1,17 @@
-import './App.css'
-import './components/DataQualityDashboard'
-import DataQualityDashboard from './components/DataQualityDashboard';
-import QualityErrorRow from './components/QualityErrorRow';
-import RegistratedQualityError from './components/RegistratedQualityError';
+import './App.css';
+//import DataQualityDashboard from './components/DataQualityDashboard';
+//import StatisticDashboard from './components/StatisticDashboard';
+import Dashboard from './components/Dashboard';
 
-const App = () => {
+//This file starts the front end aplication
+function App() {
+
     return (
-      DataQualityDashboard(),
-      QualityErrorRow(),
-      RegistratedQualityError()
-  );
-};
+        <Dashboard />
+        //<DataQualityDashboard />
+        //<StatisticDashboard eventTypeId={1} />
+    );
 
-export default App
+}
+
+export default App;
