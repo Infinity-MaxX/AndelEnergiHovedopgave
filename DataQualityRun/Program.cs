@@ -39,17 +39,13 @@ completeness.Add(customerEventCThree);
 Console.WriteLine("========= COMPLETENESS TESTING =========");
 foreach (CustomerEvent customerEvent in completeness)
     Console.WriteLine(customerEvent);
-
-foreach(DataQualityError dataQualityError in dataQualityTest.NullValues(completeness))
-    Console.WriteLine(dataQualityError);
 Console.WriteLine();
-
 
 // Validity testing
 List<CustomerEvent> validity = new List<CustomerEvent>();
 
-CustomerEvent customerEventVOne = new CustomerEvent(DateTime.Today, 4, 1, 1, 1, 1, 55);
-CustomerEvent customerEventVTwo = new CustomerEvent(DateTime.Today, 1, 3, 1, 1, 1, 55);
+CustomerEvent customerEventVOne = new CustomerEvent(DateTime.Today, 4, 1, 1, 1, 1, 0);
+CustomerEvent customerEventVTwo = new CustomerEvent(DateTime.Today, 1, 3, 1, 1, 1, 0);
 CustomerEvent customerEventVThree = new CustomerEvent(DateTime.Today, 1, 1, 3, 1, 1, 55);
 CustomerEvent customerEventVFour = new CustomerEvent(DateTime.Today, 1, 1, 1, 4, 1, 55);
 CustomerEvent customerEventVFive = new CustomerEvent(DateTime.Today, 1, 1, 1, 1, 5, 55);
@@ -61,5 +57,42 @@ validity.Add(customerEventVFour);
 validity.Add(customerEventVFive);
 
 Console.WriteLine("========= VALIDITY TESTING =========");
+Console.WriteLine();
+Console.WriteLine("The list contains the following data quality errors.");
+Console.WriteLine();
 foreach (DataQualityError dataQualityError in dataQualityTest.Validity(validity))
     Console.WriteLine(dataQualityError);
+Console.WriteLine();
+
+// Outlier testing
+List<CustomerEvent> outlier = new List<CustomerEvent>();
+
+CustomerEvent customerEventOTen = new CustomerEvent(0, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 44);
+CustomerEvent customerEventOOne = new CustomerEvent(1, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 101);
+CustomerEvent customerEventOTwo = new CustomerEvent(2, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 3);
+CustomerEvent customerEventOThree = new CustomerEvent(3, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 55);
+CustomerEvent customerEventOFour = new CustomerEvent(4, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 60);
+CustomerEvent customerEventOFive = new CustomerEvent(5, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 54);
+CustomerEvent customerEventOSix = new CustomerEvent(6, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 25);
+CustomerEvent customerEventOSeven = new CustomerEvent(7, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 75);
+CustomerEvent customerEventOEight = new CustomerEvent(8, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 81);
+CustomerEvent customerEventONine = new CustomerEvent(9, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 31);
+
+outlier.Add(customerEventOOne);
+outlier.Add(customerEventOTwo);
+outlier.Add(customerEventOThree);
+outlier.Add(customerEventOFour);
+outlier.Add(customerEventOFive);
+outlier.Add(customerEventOSix);
+outlier.Add(customerEventOSeven);
+outlier.Add(customerEventOEight);
+outlier.Add(customerEventONine);
+outlier.Add(customerEventOTen);
+
+Console.WriteLine("========= OUTLIER TESTING =========");
+Console.WriteLine();
+Console.WriteLine("The list contains the following data quality errors.");
+Console.WriteLine();
+foreach (DataQualityError dataQualityError in dataQualityTest.Outlier(outlier))
+    Console.WriteLine(dataQualityError);
+Console.WriteLine();

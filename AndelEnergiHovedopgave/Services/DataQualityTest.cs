@@ -1,13 +1,15 @@
 ﻿using AndelEnergiHovedopgave.Enumerations;
 using AndelEnergiHovedopgave.Interfaces;
 using AndelEnergiHovedopgave.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Numerics;
 using Numerics.NET;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using Numerics.NET.Statistics;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Numerics;
+using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace AndelEnergiHovedopgave.Services
 {
@@ -30,7 +32,10 @@ namespace AndelEnergiHovedopgave.Services
 
         #region Instance Fields
         private List<CustomerEvent> _customerEvents = new List<CustomerEvent>();
-        private DataQualityError _dataQualityError;
+        private DataQualityError _dataFreshnessError;
+        private DataQualityError _completenessError;
+        private DataQualityError _outlier;
+        private DataQualityError _validityError;
         private List<DataQualityError> _dataQualityErrors = new List<DataQualityError>();
         #endregion
 
@@ -53,14 +58,14 @@ namespace AndelEnergiHovedopgave.Services
         #endregion
 
         #region Methods
-        private double Median(Dictionary<int, int> dict, double percentage)
+        private double MedianWithDictionary(Dictionary<int, int> dict)
         {
             var sortedDict = dict.OrderBy(kvp => kvp.Value).ToList();
             int size = sortedDict.Count();
 
             Dictionary<int, int> quartileDict = new Dictionary<int, int>();
 
-            for (int i = 0; i < (size * percentage); i++)
+            for (int i = 0; i < size; i++)
             {
                 dict.Add(quartileDict[i], i);
             }
@@ -91,11 +96,20 @@ namespace AndelEnergiHovedopgave.Services
             //(double, double) quartile = (1.0, 1.0);
         }
 
-        private Tuple<int, int, int> Quartile(Dictionary<int, int> dict)
+        private Tuple<int, int, int> QuartileWithList(List<CustomerEvent> customerEvents)
         {
-            var sortedDict = dict.OrderBy(kvp => kvp.Value).ToList();
-            int size = sortedDict.Count();
-            int middle = dict[(size / 2)];
+            SortedList<int, int> sortList = new SortedList<int, int>();
+
+            foreach (var customer in customerEvents)
+            {
+                sortList.Add(customer.Id, customer.Count);
+            }
+
+            var orderedList = sortList.OrderBy(x => x.Value);
+
+            int size = sortList.Count;
+            int middle = sortList[(size / 2)];
+            int index = sortList.IndexOfValue(middle);
 
             int findQ1 = 0;
             int findQ2 = 0;
@@ -115,21 +129,83 @@ namespace AndelEnergiHovedopgave.Services
             {
                 // compare the two side middle values and get the median between them
                 // get the values at the designated positions
-                int midPointLeft = dict[middle - 1];
-                int midPointRight = dict[middle];   // even split always rounds upwards
+                int midPointLeft = sortList[(index)];  // even split always rounds down
+                int midPointRight = sortList[(index + 1)];
+                findQ2 = (midPointRight + midPointLeft) / 2;
+
+                int midOfMid = sortList[(size / 2) / 2];
+                int midIndex = sortList.IndexOfValue(midOfMid);
+
+                // ===== if middle is even =====
+                if (index % 2 == 0)
+                {
+                    int firstHalfLeft = sortList[(midIndex)];
+                    int firstHalfRight = sortList[(midIndex + 1)];
+                    findQ1 = (firstHalfLeft + firstHalfRight) / 2;
+
+                    int lastHalfLeft = sortList[(index + midIndex)];
+                    int lastHalfRight = sortList[(index + midIndex + 1)];
+                    findQ3 = (lastHalfLeft + lastHalfRight) / 2;
+                }
+                // ===== if middle is odd =====
+                else
+                {
+                    findQ1 = midOfMid;
+                    findQ3 = middle + midOfMid;
+                }
+            }
+            // ===== if size is odd =====
+            else
+            {
+                findQ2 = middle;
+                //return quartileDict[size / 2];
+            }
+
+            //double median = Numerics.NET.Statistics.Stats.Median(quartileDict);
+            return new Tuple<int, int, int>(findQ1, findQ2, findQ3);
+        }
+
+        private Tuple<int, int, int> QuartileWithDictionary(Dictionary<int, int> dict)
+        {
+            var sortedDict = dict.OrderBy(kvp => kvp.Value).ToList();
+            int size = sortedDict.Count();
+            int middle = dict[(size / 2)];
+            int index = sortedDict.FindIndex(kvp => kvp.Value == middle);
+
+            int findQ1 = 0;
+            int findQ2 = 0;
+            int findQ3 = 0;
+
+            if (size == 0)
+            {
+                throw new InvalidOperationException("Cannot calculate median on an empty collection.");
+            }
+            // if clauses operate on boolean logic. it has to return true or false
+            // take modulus as it can easily determine if the length of a collection
+            // is even or odd, and the clauses can do specific operations if true or
+            // false
+
+            // ===== if size is even =====
+            else if (size % 2 == 0)
+            {
+                // compare the two side middle values and get the median between them
+                // get the values at the designated positions
+                int midPointLeft = dict[(index)];  // even split always rounds down
+                int midPointRight = dict[(index + 1)];
                 findQ2 = (midPointRight + midPointLeft) / 2;
 
                 int midOfMid = middle / 2;
+                int indexMid = sortedDict.FindIndex(kvp => kvp.Value == midOfMid);
 
                 // ===== if middle is even =====
                 if (middle % 2 == 0)
                 {
-                    int firstHalfLeft = dict[midOfMid - 1];
-                    int firstHalfRight = dict[midOfMid];
+                    int firstHalfLeft = dict[(indexMid - 1)];
+                    int firstHalfRight = dict[(indexMid)];
                     findQ1 = (firstHalfLeft + firstHalfRight) / 2;
 
-                    int lastHalfLeft = dict[middle + midOfMid - 1];
-                    int lastHalfRight = dict[middle + midOfMid];
+                    int lastHalfLeft = dict[(index + indexMid - 1)];
+                    int lastHalfRight = dict[(index + indexMid)];
                     findQ3 = (lastHalfLeft + lastHalfRight) / 2;
                 }
                 // ===== if middle is odd =====
@@ -158,9 +234,9 @@ namespace AndelEnergiHovedopgave.Services
                 dict.Add(customer.Id, customer.Count);
             }
 
-            double medianQ1 = Median(dict, 0.25);
-            double medianQ3 = Median(dict, 0.75);
-            double iqr = medianQ3 - medianQ1;
+            double quartileOne = MedianWithDictionary(dict);
+            double quartileThree = MedianWithDictionary(dict);
+            double iqr = quartileThree - quartileOne;
             return iqr;
         }
 
@@ -172,9 +248,9 @@ namespace AndelEnergiHovedopgave.Services
                 dict.Add(customer.Id, customer.Count);
             }
 
-            int medianQ1 = Quartile(dict).Item1;
-            int medianQ3 = Quartile(dict).Item3;
-            double iqr = medianQ3 - medianQ1;
+            int quartileOne = QuartileWithDictionary(dict).Item1;
+            int quartileThree = QuartileWithDictionary(dict).Item3;
+            double iqr = quartileThree - quartileOne;
             return iqr;
         }
 
@@ -254,9 +330,9 @@ namespace AndelEnergiHovedopgave.Services
             }
 
             // this code will only ever run if there is no fresh entry
-            _dataQualityError = new DataQualityError(DateTime.Today, 1, 
+            _dataFreshnessError = new DataQualityError(DateTime.Today, 1, 
                 $"DataFreshnessError: No new data has been registered since {ageLimit}");
-            _dataQualityErrors.Add(_dataQualityError);
+            _dataQualityErrors.Add(_dataFreshnessError);
 
             return false;
 
@@ -303,9 +379,9 @@ namespace AndelEnergiHovedopgave.Services
             }
 
             // this code will only ever run if there is no fresh entry
-            _dataQualityError = new DataQualityError(DateTime.Today, 1, 
+            _dataFreshnessError = new DataQualityError(DateTime.Today, 1, 
                 $"DataFreshnessError: No new data has been registered since {ageLimit}");
-            _dataErrorService.Insert(_dataQualityError);
+            _dataErrorService.Insert(_dataFreshnessError);
 
             return false;
         }
@@ -322,9 +398,9 @@ namespace AndelEnergiHovedopgave.Services
                 // only SalesChannelId is allowed to be nullable, so check only that
                 if (cEvent.SalesChannelId is null)
                 {
-                    _dataQualityError = new DataQualityError(DateTime.Today, cEvent.Id, 1, 
+                    _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1, 
                         $"CompletenessError: Null value registered in {cEvent.Id}");
-                    _dataQualityErrors.Add(_dataQualityError);
+                    _dataQualityErrors.Add(_completenessError);
                 }
                 // OrignalEventReason and OriginalEventType are technically nullable but
                 // are unimportant, and so tests are unnecessary for those properties
@@ -346,9 +422,9 @@ namespace AndelEnergiHovedopgave.Services
                 // only SalesChannelId is allowed to be nullable, so check only that
                 if (cEvent.SalesChannelId is null)
                 {
-                    _dataQualityError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
+                    _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
                         $"CompletenessError: Null value registered in {cEvent.Id}");
-                    _dataErrorService.Insert(_dataQualityError);
+                    _dataErrorService.Insert(_completenessError);
                 }
                 // OrignalEventReason and OriginalEventType are technically nullable but
                 // are unimportant, and so tests are unnecessary for those properties
@@ -367,26 +443,24 @@ namespace AndelEnergiHovedopgave.Services
             // right treatment depends on the cause of the outlier and the goal of the analysis.
             // treatments are usually: removal, capping, transformation, or retention.
 
-            // you want an ARRAY of datapoints in order to make IQR work
-            double[] dataPoint = { 1, 2, 3, 4, 5, 6 };
-            double mean = dataPoint.Mean();
-            double std = dataPoint.StandardDeviation();
-            double libraryMean = Numerics.NET.Statistics.Stats.Mean(customerEvents);
-            double libraryStd = Numerics.NET.Statistics.Stats.StandardDeviation(customerEvents);
-            double iqrLibrary = Numerics.NET.Statistics.Stats.InterQuartileRange(dataPoint);
-            double zScore = (dataPoint[1] - mean) / std;
-            int length = dataPoint.Length;
-            double medianQ2 = dataPoint.Median();
-            double iqr1 = IQR1(customerEvents);
-            double iqr2 = IQR2(customerEvents);
-            //double[] dataPointQ1 = Array.Resize(ref dataPoint, 5);
-            //double medianQ1 = dataPointQ1.Median();
+            int quartileOne = QuartileWithList(customerEvents).Item1;
+            int quartileThree = QuartileWithList(customerEvents).Item3;
+            double iqr = quartileThree - quartileOne;
 
-            //double lowerLimit = medianQ1 - 1.5 * iqr;
-            //double upperLimit = medianQ3 + 1.5 * iqr;
+            double lowerLimit = quartileOne - 1.5 * iqr;
+            double upperLimit = quartileThree + 1.5 * iqr;
 
+            foreach (var customer in customerEvents)
+            {
+                if (customer.Count < lowerLimit || customer.Count > upperLimit)
+                {
+                    _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
+                        $"OutlierError: Outlier registered at {customer.Id}");
+                    _dataQualityErrors.Add(_outlier);
+                }
+            }
 
-            return new List<DataQualityError>();
+            return _dataQualityErrors;
         }
 
         //if (date < DateTime.Today && date > ageLimit) { return error; }
@@ -402,9 +476,9 @@ namespace AndelEnergiHovedopgave.Services
             {
                 if (cEvent.Count <= 0)
                 {
-                    _dataQualityError = new DataQualityError(DateTime.Today, 1,
+                    _validityError = new DataQualityError(DateTime.Today, 1,
                         $"ValidityError: CustomerEvent with a count of 0 at {cEvent.Id}");
-                    _dataQualityErrors.Add(_dataQualityError);
+                    _dataQualityErrors.Add(_validityError);
                 }
                 //if (cEvent.CustomerTypeId != 0 && cEvent.CustomerTypeId != 1)
                 //{
@@ -457,9 +531,9 @@ namespace AndelEnergiHovedopgave.Services
             {
                 if (cEvent.Count <= 0)
                 {
-                    _dataQualityError = new DataQualityError(DateTime.Today, 1,
+                    _validityError = new DataQualityError(DateTime.Today, 1,
                         $"ValidityError: CustomerEvent with a count of 0 at {cEvent.Id}");
-                    _dataErrorService.Insert(_dataQualityError);
+                    _dataErrorService.Insert(_validityError);
                 }
             }
         }
