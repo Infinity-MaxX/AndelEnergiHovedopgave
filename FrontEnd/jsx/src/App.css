@@ -41,12 +41,14 @@
     font-size: 16px;
     cursor: pointer;
 }
+
 /* CSS for error detail card */
 .error_detail_card {
     margin-top: 15px;
     padding: 15px;
     border-radius: 12px;
     background-color: rgba(255,255,255,0.6);
+    background-color: #d4d4d5;
 }
 
 /* CSS for error information grid layout */
@@ -106,22 +108,28 @@
   display-wrap: wrap;
 }
 
+.error_severity_count_card{
+  display: flex;
+  gap:15px;
+  padding: 12px;
+}
+
 .error_severity_count{
   font-size: 24px;
   font-weight: bold;
 }
 
 .severity_1_count{
-  border-top: 4px solid #dc2626;
   color: #dc2626;
+  border-bottom: solid #dc2626 2px;
 }
 .severity_2_count{
-  border-top: 4px solid #f59e0b;
   color: #f59e0b;
+  border-bottom: solid #f59e0b 2px;
 }
 .severity_3_count{
-  border-top: 4px solid #9dc6f6;
   color: #9dc6f6;
+  border-bottom: solid #9dc6f6 2px;
 }
 
 /* CSS for customer flow statistics section */
@@ -134,6 +142,7 @@
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   margin-top: 30px;
   font-size: 15px;
+  margin-bottom: 50px;
 }
 .statistics_table_EventType
 {
@@ -153,7 +162,10 @@
   color: #ffffff;
   text-align: center;
   width: 100px;
-
+}
+.statistics_table thead th:hover
+{
+  background-color: #819d9a;
 }
 .statistics_table thead th:last-child
 {
@@ -168,6 +180,10 @@
 .statistics_table tbody td{
   padding: 14px;
   border: 1px solid #909194;
+}
+.statistics_table tbody td:hover
+{
+  background-color: #b7bcbb;
 }
 .statistics_table_month
 {
@@ -199,6 +215,7 @@
   overflow:hidden;
   box-shadow: 0 4px 12px rgba(0,0,0,0.12);
   width: fit-content;
+  
 }
 .dashboard_header{
   display: flex;
@@ -206,12 +223,14 @@
   gap: 50px;
   padding: 20px 30px;
   margin-bottom: 30px;
+  border-bottom: 3px solid #2A9D8F;
 }
 .dashboard_logo{
   font-size: 28px;
   font-weight: bold;
   color: #00856fd1;
   text-align: left;
+  
 }
 .dashboard_tab{
   border-right: 1px solid;
@@ -219,7 +238,6 @@
   cursor: pointer;
   font-size: 16px;
   color: white;
-
 }
 .dashboard_tab.active{
   color:white;
@@ -231,6 +249,8 @@
 .dashboar_title{
   font-family:Verdana, Geneva, Tahoma, sans-serif;
   padding-bottom: 15px;
+  color: #248075;
+  font-weight: bold;
 }
 
 .dashboar_title dataQuality{
@@ -239,7 +259,6 @@ text-align: center;
 
 .dashboar_title Statistic{
     text-align: left;
-
 }
 
 /*Css of flowchart*/
