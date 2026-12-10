@@ -544,7 +544,6 @@ namespace AndelEnergiHovedopgave.Services
                         _dataQualityErrors.Add(_outlier);
                     }
                 }
-                else { continue; }
             }
         }
 
