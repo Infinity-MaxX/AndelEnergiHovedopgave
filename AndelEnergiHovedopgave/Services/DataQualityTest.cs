@@ -66,26 +66,18 @@ namespace AndelEnergiHovedopgave.Services
 
         private double Median(List<int> sortedList, int startingIndex, int boundLimit)
         {
-            int size = boundLimit;
-            int median;
-
-            if (size == 0)
+            if (boundLimit == 0)
             {
                 throw new InvalidOperationException("Cannot calculate median on an empty collection.");
             }
             // even split, must take both sides of the median
-            else if (size % 2 == 0)
+            else if (boundLimit % 2 == 0)
             {
-                int leftSide = sortedList[startingIndex + (size / 2) - 1];
-                int rightSide = sortedList[startingIndex + (size / 2)];
-                median = (leftSide + rightSide) / 2;
-                return median;
+                int leftSide = sortedList[startingIndex + (boundLimit / 2) - 1];
+                int rightSide = sortedList[startingIndex + (boundLimit / 2)];
+                return (leftSide + rightSide) / 2;
             }
-            else
-            {
-                median = sortedList[startingIndex + (size / 2)];
-                return median;
-            }
+            else { return sortedList[startingIndex + (boundLimit / 2)]; }
         }
 
         private Tuple<double, double, double> Quartile(List<CustomerEvent> customerEvents)
@@ -93,7 +85,7 @@ namespace AndelEnergiHovedopgave.Services
             int totalCount = customerEvents.Count;
 
             // select the value from the CustomerEvent list and copy them
-            // into an <int> specific list. the list is unordered
+            // into an <int> specific list. the list is then ordered afterwards
             List<int> listOfCounts = customerEvents.Select(x => x.Count).ToList();
             List<int> sortedList = listOfCounts.OrderBy(x => x).ToList();
 
@@ -523,8 +515,6 @@ namespace AndelEnergiHovedopgave.Services
         {
             _customerEvents = _customerService.GetAll();
 
-            DateTime ageLimit = AgeLimit(1);
-
             double quartileOne = Quartile(_customerEvents).Item1;
             double quartileThree = Quartile(_customerEvents).Item3;
             double iqr = quartileThree - quartileOne;
@@ -532,10 +522,11 @@ namespace AndelEnergiHovedopgave.Services
             double lowerLimit = quartileOne - 1.5 * iqr;
             double upperLimit = quartileThree + 1.5 * iqr;
 
+            DateTime ageLimit = AgeLimit(1);
+
             foreach (var customer in _customerEvents)
             {
-                DateTime latestDate = customer.DateOfEvent;
-                if (latestDate >= ageLimit)
+                if (customer.DateOfEvent >= ageLimit)
                 {    
                     if (customer.Count < lowerLimit || customer.Count > upperLimit)
                     {
