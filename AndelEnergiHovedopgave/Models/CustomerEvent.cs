@@ -52,24 +52,24 @@ namespace AndelEnergiHovedopgave.Models
             
         }
 
-        public CustomerEvent(DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int salesChannelId, int eventReason, int count)
+        public CustomerEvent(DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int? salesChannelId, int eventReason, int count)
         {
             DateOfEvent = dateOfEvent;
             ProductAreaId = productAreaId;
             CustomerTypeId = customerTypeId;
             EventTypeId = eventTypeId;
-            SalesChannelId = salesChannelId;
+            SalesChannelId = salesChannelId ?? 0;
             EventReasonId = eventReason;
             Count = count;
         }
-        public CustomerEvent(int id, DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int salesChannelId, int eventReason, int count)
+        public CustomerEvent(int id, DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int? salesChannelId, int eventReason, int count)
         {
             Id = id;
             DateOfEvent = dateOfEvent;
             ProductAreaId = productAreaId;
             CustomerTypeId = customerTypeId;
             EventTypeId = eventTypeId;
-            SalesChannelId = salesChannelId;
+            SalesChannelId = salesChannelId ?? 0;
             EventReasonId = eventReason;
             Count = count;
         }
@@ -82,7 +82,9 @@ namespace AndelEnergiHovedopgave.Models
             DateOfEvent = dateOfEvent;
             ProductAreaId = productAreaId;
             CustomerTypeId = customerTypeId;
-            SalesChannelId = salesChannelId;
+            OriginalEventType = originalEventType;
+            SalesChannelId = salesChannelId ?? 0;
+            OriginalEventReason = originalEventReason;
             Count = count;
 
             OriginalProductArea = originalProductArea;
