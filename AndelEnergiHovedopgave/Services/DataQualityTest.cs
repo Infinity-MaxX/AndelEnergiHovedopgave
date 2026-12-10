@@ -58,6 +58,57 @@ namespace AndelEnergiHovedopgave.Services
         #endregion
 
         #region Methods
+        private int GetUpperStartingPoint(int totalCount)
+        {
+            if (totalCount % 2 == 0) { return totalCount / 2; }
+            else { return (totalCount / 2) + 1; }
+        }
+
+        private double Median(List<int> sortedList, int startingIndex, int boundLimit)
+        {
+            int size = boundLimit;
+            int median;
+
+            if (size == 0)
+            {
+                throw new InvalidOperationException("Cannot calculate median on an empty collection.");
+            }
+            // even split, must take both sides of the median
+            else if (size % 2 == 0)
+            {
+                int leftSide = sortedList[startingIndex + (size / 2) - 1];
+                int rightSide = sortedList[startingIndex + (size / 2)];
+                median = (leftSide + rightSide) / 2;
+                return median;
+            }
+            else
+            {
+                median = sortedList[startingIndex + (size / 2)];
+                return median;
+            }
+        }
+
+        private Tuple<double, double, double> Quartile(List<CustomerEvent> customerEvents)
+        {
+            int totalCount = customerEvents.Count;
+
+            // select the value from the CustomerEvent list and copy them
+            // into an <int> specific list. the list is unordered
+            List<int> listOfCounts = customerEvents.Select(x => x.Count).ToList();
+            List<int> sortedList = listOfCounts.OrderBy(x => x).ToList();
+
+            double foundQ2 = Median(sortedList, 0, totalCount);
+
+            int lowerLimit = totalCount / 2;    // where do we stop in the list to calculate Q1
+            int upperStartingPoint = GetUpperStartingPoint(totalCount); // where do we start in the list to calculate Q3
+            int countLeft = totalCount - upperStartingPoint;    // how many items to examine to calculate Q3
+
+            double foundQ1 = Median(sortedList, 0, lowerLimit);
+            double foundQ3 = Median(sortedList, upperStartingPoint, countLeft);
+
+            return new Tuple<double, double, double>(foundQ1, foundQ2, foundQ3);
+        }
+
         private double MedianWithDictionary(Dictionary<int, int> dict)
         {
             var sortedDict = dict.OrderBy(kvp => kvp.Value).ToList();
@@ -443,8 +494,8 @@ namespace AndelEnergiHovedopgave.Services
             // right treatment depends on the cause of the outlier and the goal of the analysis.
             // treatments are usually: removal, capping, transformation, or retention.
 
-            int quartileOne = QuartileWithList(customerEvents).Item1;
-            int quartileThree = QuartileWithList(customerEvents).Item3;
+            double quartileOne = Quartile(customerEvents).Item1;
+            double quartileThree = Quartile(customerEvents).Item3;
             double iqr = quartileThree - quartileOne;
 
             double lowerLimit = quartileOne - 1.5 * iqr;
@@ -463,6 +514,10 @@ namespace AndelEnergiHovedopgave.Services
             return _dataQualityErrors;
         }
 
+        public virtual void Outlier()
+        {
+
+        }
         //if (date < DateTime.Today && date > ageLimit) { return error; }
 
         /// <summary>

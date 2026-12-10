@@ -67,17 +67,19 @@ Console.WriteLine();
 // Outlier testing
 List<CustomerEvent> outlier = new List<CustomerEvent>();
 
-CustomerEvent customerEventOTen = new CustomerEvent(0, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 44);
+CustomerEvent customerEventOZero = new CustomerEvent(0, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 78);
 CustomerEvent customerEventOOne = new CustomerEvent(1, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 101);
 CustomerEvent customerEventOTwo = new CustomerEvent(2, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 3);
-CustomerEvent customerEventOThree = new CustomerEvent(3, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 55);
-CustomerEvent customerEventOFour = new CustomerEvent(4, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 60);
+CustomerEvent customerEventOThree = new CustomerEvent(3, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 126);
+CustomerEvent customerEventOFour = new CustomerEvent(4, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 97);
 CustomerEvent customerEventOFive = new CustomerEvent(5, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 54);
-CustomerEvent customerEventOSix = new CustomerEvent(6, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 25);
-CustomerEvent customerEventOSeven = new CustomerEvent(7, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 75);
+CustomerEvent customerEventOSix = new CustomerEvent(6, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 173);
+CustomerEvent customerEventOSeven = new CustomerEvent(7, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 111);
 CustomerEvent customerEventOEight = new CustomerEvent(8, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 81);
-CustomerEvent customerEventONine = new CustomerEvent(9, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 31);
+CustomerEvent customerEventONine = new CustomerEvent(9, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 115);
+CustomerEvent customerEventOTen = new CustomerEvent(10, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 1112);
 
+outlier.Add(customerEventOZero);
 outlier.Add(customerEventOOne);
 outlier.Add(customerEventOTwo);
 outlier.Add(customerEventOThree);

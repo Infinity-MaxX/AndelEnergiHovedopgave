@@ -9,11 +9,10 @@ namespace AndelEnergiHovedopgave.Interfaces
     {
         public bool DataFreshness();
         public void NullValues();
-        //public void Outlier();
+        public void Outlier();
         public void Validity();
 
         public bool DataFreshness(List<CustomerEvent> customerEvents);
-        //public DataQualityError NullValues(List<CustomerEvent> customerEvents);
         public List<DataQualityError> NullValues(List<CustomerEvent> customerEvents);
         public List<DataQualityError> Outlier(List<CustomerEvent> customerEvents);
         public List<DataQualityError> Validity(List<CustomerEvent> customerEvents);
