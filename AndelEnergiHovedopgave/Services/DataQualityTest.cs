@@ -493,6 +493,7 @@ namespace AndelEnergiHovedopgave.Services
             // real phenomenon or a DATA QUALITY ERROR. from there, treat the outlier. the
             // right treatment depends on the cause of the outlier and the goal of the analysis.
             // treatments are usually: removal, capping, transformation, or retention.
+            DateTime ageLimit = AgeLimit(1);
 
             double quartileOne = Quartile(customerEvents).Item1;
             double quartileThree = Quartile(customerEvents).Item3;
@@ -503,11 +504,15 @@ namespace AndelEnergiHovedopgave.Services
 
             foreach (var customer in customerEvents)
             {
-                if (customer.Count < lowerLimit || customer.Count > upperLimit)
+                DateTime latestDate = customer.DateOfEvent;
+                if (latestDate >= ageLimit)
                 {
-                    _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
-                        $"OutlierError: Outlier registered at {customer.Id}");
-                    _dataQualityErrors.Add(_outlier);
+                    if (customer.Count < lowerLimit || customer.Count > upperLimit)
+                    {
+                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
+                            $"OutlierError: Outlier registered at {customer.Id}");
+                        _dataQualityErrors.Add(_outlier);
+                    }
                 }
             }
 
@@ -516,9 +521,32 @@ namespace AndelEnergiHovedopgave.Services
 
         public virtual void Outlier()
         {
+            _customerEvents = _customerService.GetAll();
 
+            DateTime ageLimit = AgeLimit(1);
+
+            double quartileOne = Quartile(_customerEvents).Item1;
+            double quartileThree = Quartile(_customerEvents).Item3;
+            double iqr = quartileThree - quartileOne;
+
+            double lowerLimit = quartileOne - 1.5 * iqr;
+            double upperLimit = quartileThree + 1.5 * iqr;
+
+            foreach (var customer in _customerEvents)
+            {
+                DateTime latestDate = customer.DateOfEvent;
+                if (latestDate >= ageLimit)
+                {    
+                    if (customer.Count < lowerLimit || customer.Count > upperLimit)
+                    {
+                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
+                            $"OutlierError: Outlier registered at {customer.Id}");
+                        _dataQualityErrors.Add(_outlier);
+                    }
+                }
+                else { continue; }
+            }
         }
-        //if (date < DateTime.Today && date > ageLimit) { return error; }
 
         /// <summary>
         /// Validates customer events and identifies data quality errors.

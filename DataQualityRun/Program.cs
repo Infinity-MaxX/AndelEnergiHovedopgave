@@ -77,7 +77,7 @@ CustomerEvent customerEventOSix = new CustomerEvent(6, new DateTime(2026, 11, 1)
 CustomerEvent customerEventOSeven = new CustomerEvent(7, new DateTime(2026, 12, 1), 1, 1, 1, 1, 1, 111);
 CustomerEvent customerEventOEight = new CustomerEvent(8, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 81);
 CustomerEvent customerEventONine = new CustomerEvent(9, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 115);
-CustomerEvent customerEventOTen = new CustomerEvent(10, new DateTime(2026, 11, 1), 1, 1, 1, 1, 1, 1112);
+CustomerEvent customerEventOTen = new CustomerEvent(10, new DateTime(2025, 11, 1), 1, 1, 1, 1, 1, 1112);
 
 outlier.Add(customerEventOZero);
 outlier.Add(customerEventOOne);
@@ -95,6 +95,7 @@ Console.WriteLine("========= OUTLIER TESTING =========");
 Console.WriteLine();
 Console.WriteLine("The list contains the following data quality errors.");
 Console.WriteLine();
+
 foreach (DataQualityError dataQualityError in dataQualityTest.Outlier(outlier))
     Console.WriteLine(dataQualityError);
 Console.WriteLine();
