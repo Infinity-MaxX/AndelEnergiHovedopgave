@@ -7,11 +7,9 @@ namespace AndelEnergiHovedopgave.Interfaces
 {
     public interface IDataQualityTest
     {
-        //public DataQualityError DataFreshness(List<CustomerEvent> customerEvents);
-        public bool DataFreshness(List<CustomerEvent> customerEvents);
-        //public DataQualityError NullValues(List<CustomerEvent> customerEvents);
-        public List<DataQualityError> NullValues(List<CustomerEvent> customerEvents);
-        public DataQualityError Outlier(List<CustomerEvent> customerEvents);
-        public DataQualityError Validity(List<CustomerEvent> customerEvents);
+        public bool DataFreshness();
+        public void NullValues();
+        public void Outlier();
+        public void Validity();
     }
 }

@@ -1,7 +1,10 @@
 ﻿using AndelEnergiHovedopgave.Interfaces;
 using AndelEnergiHovedopgave.Models;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Numerics;
 using System.Text;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -9,9 +12,7 @@ namespace AndelEnergiHovedopgave.Services
 {
     /// <summary>
     /// Provides methods for identifying data-quality issues in CustomerEvent
-    /// and logs them to the DataQualityError table. Tests are generalised so 
-    /// that basic functionality can be expanded upon through inheritance if
-    /// DQT is needed for several different classes or business cases.
+    /// and logs them to the DataQualityError table.
     /// </summary>
     public class DataQualityTest : IDataQualityTest
     {
@@ -25,9 +26,11 @@ namespace AndelEnergiHovedopgave.Services
         #endregion
 
         #region Instance Fields
-        private CustomerEvent _customerEvent = new CustomerEvent();
         private List<CustomerEvent> _customerEvents = new List<CustomerEvent>();
-        private DataQualityError _dataQualityError;
+        private DataQualityError _dataFreshnessError;
+        private DataQualityError _completenessError;
+        private DataQualityError _outlier;
+        private DataQualityError _validityError;
         private List<DataQualityError> _dataQualityErrors = new List<DataQualityError>();
         #endregion
 
@@ -39,6 +42,8 @@ namespace AndelEnergiHovedopgave.Services
             List<DataQualityError> _dataQualityErrors = new List<DataQualityError>();
             List<CustomerEvent> _customerEvents = new List<CustomerEvent>();
         }
+
+        // parameterised constructor
         // constructor with connection string
         public DataQualityTest(string connectionString)
         {
@@ -49,17 +54,16 @@ namespace AndelEnergiHovedopgave.Services
         }
         #endregion
 
-        #region Methods
-        // accept month limit
-        // will be used for DataFreshness, Outlier (especially), and Validity
-        // will need to be used to delete DataQualityErrors that exceed 12
-        // months staleness limit
-        // EPIPHANY! The "first day of the month" is irrelevant! DateTime is
-        // set to 1 for convenience so there is no loss of data in the
-        // pipeline! the number of months define the staleness limit!
-
-        // StalenessLimit needs to return a DateTime!
-        public virtual DateTime StalenessLimit(int months)
+        #region Helper Methods
+        /// <summary>
+        /// Calculates the date limit by subtracting the specified number of months 
+        /// from today.
+        /// </summary>
+        /// <param name="months">The number of months to subtract.</param>
+        /// <returns>A <see cref="T:System.DateTime"/> representing the calculated date limit.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="months"/> 
+        /// is negative.</exception>
+        private DateTime AgeLimit(int months)
         {
             if (months < 0)
             {
@@ -67,37 +71,215 @@ namespace AndelEnergiHovedopgave.Services
             }
 
             DateTime curentDate = DateTime.Today;
-            DateTime stalenessLimit = curentDate.AddMonths(-months);
-            return stalenessLimit;
-        }
+            DateTime ageLimit = curentDate.AddMonths(-months);
+            return ageLimit;
 
-        public virtual void PostResult()
-        {
-            
+            // will be used for DataFreshness and Outlier, and to delete
+            // DataQualityErrors that exceed 12 months age limit
         }
 
         /// <summary>
-        /// Determines whether at least one customer event is within the configured staleness
-        /// limit.
+        /// Calculates the starting index for the upper half of a collection.
         /// </summary>
-        /// <remarks>Adds a data quality error when no fresh event is found.</remarks>
-        /// <param name="customerEvents">The customer events to evaluate for freshness.</param>
-        /// <returns><see langword="true"/> when at least one event meets the staleness limit; 
-        /// otherwise, <see langword="false"/>.</returns>
-        public virtual bool DataFreshness(List<CustomerEvent> customerEvents)
+        /// <param name="totalCount">The number of items in the collection.</param>
+        /// <returns>The midpoint index for an even count, or the index immediately 
+        /// after the midpoint for an odd count.</returns>
+        private int GetUpperStartingPoint(int totalCount)
         {
-            DateTime stalenessLimit = StalenessLimit(1);
+            if (totalCount % 2 == 0) { return totalCount / 2; }
+            else { return (totalCount / 2) + 1; }
+        }
+
+        /// <summary>
+        /// Calculates the median of a contiguous range within a sorted list.
+        /// </summary>
+        /// <param name="sortedList">The sorted list containing the values.</param>
+        /// <param name="startingIndex">The starting position of the range.</param>
+        /// <param name="boundLimit">The number of values in the range.</param>
+        /// <returns>The median of the specified range.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when boundLimit is zero.</exception>
+        private double Median(List<int> sortedList, int startingIndex, int boundLimit)
+        {
+            if (boundLimit == 0)
+            {
+                throw new InvalidOperationException("Cannot calculate median on an empty collection.");
+            }
+            // even split, must take both sides of the median
+            else if (boundLimit % 2 == 0)
+            {
+                int leftSide = sortedList[startingIndex + (boundLimit / 2) - 1];
+                int rightSide = sortedList[startingIndex + (boundLimit / 2)];
+                return (leftSide + rightSide) / 2;
+            }
+            else { return sortedList[startingIndex + (boundLimit / 2)]; }
+        }
+
+        /// <summary>
+        /// Calculates the first, second, and third quartiles for customer event counts.
+        /// </summary>
+        /// <param name="customerEvents">The customer events containing the counts to analyze.</param>
+        /// <returns>A tuple containing the first quartile, median, and third quartile.</returns>
+        private Tuple<double, double, double> Quartile(List<CustomerEvent> customerEvents)
+        {
+            int totalCount = customerEvents.Count;
+
+            // select the value from the CustomerEvent list and copy them
+            // into an <int> specific list. the list is then ordered afterwards
+            List<int> listOfCounts = customerEvents.Select(x => x.Count).ToList();
+            List<int> sortedList = listOfCounts.OrderBy(x => x).ToList();
+
+            double foundQ2 = Median(sortedList, 0, totalCount);
+
+            int lowerLimit = totalCount / 2;    // where do we stop in the list to calculate Q1
+            int upperStartingPoint = GetUpperStartingPoint(totalCount); // where do we start in the list to calculate Q3
+            int countLeft = totalCount - upperStartingPoint;    // how many items to examine to calculate Q3
+
+            double foundQ1 = Median(sortedList, 0, lowerLimit);
+            double foundQ3 = Median(sortedList, upperStartingPoint, countLeft);
+
+            return new Tuple<double, double, double>(foundQ1, foundQ2, foundQ3);
+        }
+        #endregion
+
+        #region Methods
+        /// <summary>
+        /// Determines whether at least one customer event is within the configured 
+        /// freshness limit.
+        /// </summary>
+        /// <remarks>Retrieves customer events from the database and records a data 
+        /// quality error when no fresh event exists.</remarks>
+        /// <returns><see langword="true"/> if at least one event meets the freshness
+        /// limit; otherwise, <see langword="false"/>.</returns>
+        public bool DataFreshness()
+        {
+            // call on database service
+            _customerEvents = _customerService.GetAll();
+
+            DateTime ageLimit = AgeLimit(1);
 
             // there exists AT LEAST one fresh entry
-            foreach (var customerEvent in customerEvents)
+            foreach (var cEvent in _customerEvents)
             {
-                DateTime latestDate = customerEvent.DateOfEvent;
-                if (latestDate >= stalenessLimit) { return true; }
+                DateTime latestDate = cEvent.DateOfEvent;
+                if (latestDate >= ageLimit) { return true; }
             }
 
             // this code will only ever run if there is no fresh entry
-            _dataQualityError = new DataQualityError(DateTime.Today, 1, $"No new data has been registered since {stalenessLimit}");
-            _dataQualityErrors.Add(_dataQualityError);
+            _dataFreshnessError = new DataQualityError(DateTime.Today, 1, 
+                $"DataFreshnessError: No new data has been registered since {ageLimit}");
+            _dataErrorService.Insert(_dataFreshnessError);
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks customer events for null sales channel identifiers and records 
+        /// completeness errors.
+        /// </summary>
+        /// <remarks>Only the SalesChannelId property is validated; null values for 
+        /// other properties are ignored as they are non-nullable.</remarks>
+        public void NullValues()
+        {
+            // call on database service
+            _customerEvents = _customerService.GetAll();
+
+            foreach (var cEvent in _customerEvents)
+            {
+                // only SalesChannelId is allowed to be nullable, so check only that
+                if (cEvent.SalesChannelId is null)
+                {
+                    _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
+                        $"CompletenessError: Null value registered in {cEvent.Id}");
+                    _dataErrorService.Insert(_completenessError);
+                }
+                // OrignalEventReason and OriginalEventType are technically nullable but
+                // are unimportant, and so tests are unnecessary for those properties
+            }
+        }
+
+        /// <summary>
+        /// Identifies recent customer events outside the calculated interquartile 
+        /// range limits and adds a data quality error for each outlier.
+        /// </summary>
+        /// <remarks>Values outside 1.5 times the interquartile range are considered 
+        /// outliers. Only events from the last year are evaluated.</remarks>
+        public virtual void Outlier()
+        {
+            _customerEvents = _customerService.GetAll();
+
+            double quartileOne = Quartile(_customerEvents).Item1;
+            double quartileThree = Quartile(_customerEvents).Item3;
+            double iqr = quartileThree - quartileOne;
+
+            double lowerLimit = quartileOne - 1.5 * iqr;
+            double upperLimit = quartileThree + 1.5 * iqr;
+
+            DateTime ageLimit = AgeLimit(1);
+
+            foreach (var customer in _customerEvents)
+            {
+                if (customer.DateOfEvent >= ageLimit)
+                {    
+                    if (customer.Count < lowerLimit || customer.Count > upperLimit)
+                    {
+                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
+                            $"OutlierError: Outlier registered at {customer.Id}");
+                        _dataQualityErrors.Add(_outlier);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Validates customer event and records events with a count of zero or less.
+        /// </summary>
+        public void Validity()
+        {
+            // call on database service
+            _customerEvents = _customerService.GetAll();
+
+            foreach (var cEvent in _customerEvents)
+            {
+                // only the count is relevant to validate as every other validation
+                // check is done against the database and the SQL scritp
+                if (cEvent.Count <= 0)
+                {
+                    _validityError = new DataQualityError(DateTime.Today, 1,
+                        $"ValidityError: CustomerEvent with a count of 0 at {cEvent.Id}");
+                    _dataErrorService.Insert(_validityError);
+                }
+            }
+        }
+        #endregion
+
+        // provide an overload methods for the test. one set for testing, one
+        // set for internal use against the database. the tests will take a
+        // single parameter, the internal usage will take none
+
+        #region Methods adjusted for testing
+        /// <summary>
+        /// Determines whether at least one customer event is within the configured
+        /// freshness limit.
+        /// </summary>
+        /// <remarks>Adds a data quality error when no fresh event is found.</remarks>
+        /// <param name="customerEvents">The customer events to evaluate for freshness.</param>
+        /// <returns><see langword="true"/> if at least one event meets the freshness
+        /// limit; otherwise, <see langword="false"/>.</returns>
+        public bool DataFreshness(List<CustomerEvent> customerEvents)
+        {
+            DateTime ageLimit = AgeLimit(1);
+
+            // there exists AT LEAST one fresh entry
+            foreach (var cEvent in customerEvents)
+            {
+                DateTime latestDate = cEvent.DateOfEvent;
+                if (latestDate >= ageLimit) { return true; }
+            }
+
+            // this code will only ever run if there is no fresh entry
+            _dataFreshnessError = new DataQualityError(DateTime.Today, 1,
+                $"DataFreshnessError: No new data has been registered since {ageLimit}");
+            _dataQualityErrors.Add(_dataFreshnessError);
 
             return false;
 
@@ -117,46 +299,23 @@ namespace AndelEnergiHovedopgave.Services
             // could work?
         }
 
-        // provide an overload method for DataFreshness. one for testing, one
-        // for internal use against the database. the test one will take a
-        // parameter, the internal usage will not
-
-        public virtual bool DataFreshness()
-        {
-            // call on database service
-            _customerEvents = _customerService.GetAll();
-
-            DateTime stalenessLimit = StalenessLimit(1);
-
-            // there exists AT LEAST one fresh entry
-            foreach (var customerEvent in _customerEvents)
-            {
-                DateTime latestDate = customerEvent.DateOfEvent;
-                if (latestDate >= stalenessLimit) { return true; }
-            }
-
-            // this code will only ever run if there is no fresh entry
-            _dataQualityError = new DataQualityError(DateTime.Today, 1, $"No new data has been registered since {stalenessLimit}");
-            _dataErrorService.Insert(_dataQualityError);
-
-            return false;
-        }
-
         /// <summary>
-        /// Identifies customer events with a null sales channel ID and records data quality errors.
+        /// Checks customer events for null SalesChannelId values and records completeness 
+        /// errors.
         /// </summary>
-        /// <param name="customerEvents">The customer events to check.</param>
-        /// <returns>The list of recorded data quality errors.</returns>
-        public virtual List<DataQualityError> NullValues(List<CustomerEvent> customerEvents)
+        /// <remarks>Only SalesChannelId is checked for null values.</remarks>
+        /// <param name="customerEvents">The customer events to validate.</param>
+        /// <returns>A list of data quality errors found for the customer events.</returns>
+        public List<DataQualityError> NullValues(List<CustomerEvent> customerEvents)
         {
-            foreach (var customerEvent in customerEvents)
+            foreach (var cEvent in customerEvents)
             {
                 // only SalesChannelId is allowed to be nullable, so check only that
-                if (customerEvent.SalesChannelId is null)
+                if (cEvent.SalesChannelId is null)
                 {
-                    _dataQualityError = new DataQualityError(DateTime.Today, customerEvent.Id, 1, 
-                        $"Null value registered in {customerEvent.Id}");
-                    _dataQualityErrors.Add(_dataQualityError);
+                    _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
+                        $"CompletenessError: Null value registered in {cEvent.Id}");
+                    _dataQualityErrors.Add(_completenessError);
                 }
                 // OrignalEventReason and OriginalEventType are technically nullable but
                 // are unimportant, and so tests are unnecessary for those properties
@@ -165,27 +324,63 @@ namespace AndelEnergiHovedopgave.Services
         }
 
         /// <summary>
-        /// Accuracy test, checks against outliers by using a statistical model.
+        /// Identifies data quality outliers among recent customer events.
         /// </summary>
-        /// <param name="customerEvents"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public virtual DataQualityError Outlier(List<CustomerEvent> customerEvents)
+        /// <remarks>A customer event is an outlier when its count is below or above
+        /// 1.5 times the interquartile range outside the first and third quartiles
+        /// and its event date is within the applicable age limit.</remarks>
+        /// <param name="customerEvents">The customer events to analyze for outliers.</param>
+        /// <returns>The list of data quality errors for detected outliers.</returns>
+        public List<DataQualityError> Outlier(List<CustomerEvent> customerEvents)
         {
-            //if (date < DateTime.Today && date > ageLimit) { return error; }
-            throw new NotImplementedException();
+            // handling outliers means first deciding whether the extreme value reflects a
+            // real phenomenon or a DATA QUALITY ERROR. from there, treat the outlier. the
+            // right treatment depends on the cause of the outlier and the goal of the analysis.
+            // treatments are usually: removal, capping, transformation, or retention.
+            DateTime ageLimit = AgeLimit(1);
+
+            double quartileOne = Quartile(customerEvents).Item1;
+            double quartileThree = Quartile(customerEvents).Item3;
+            double iqr = quartileThree - quartileOne;
+
+            double lowerLimit = quartileOne - 1.5 * iqr;
+            double upperLimit = quartileThree + 1.5 * iqr;
+
+            foreach (var customer in customerEvents)
+            {
+                DateTime latestDate = customer.DateOfEvent;
+                if (latestDate >= ageLimit)
+                {
+                    if (customer.Count < lowerLimit || customer.Count > upperLimit)
+                    {
+                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
+                            $"OutlierError: Outlier registered at {customer.Id}");
+                        _dataQualityErrors.Add(_outlier);
+                    }
+                }
+            }
+
+            return _dataQualityErrors;
         }
-        
         /// <summary>
-        /// Validity tests, checks if updated datasets conform to the system's
-        /// standards.
+        /// Validates customer events and reports events with a count of zero or less.
         /// </summary>
-        /// <param name="customerEvents"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public virtual DataQualityError Validity(List<CustomerEvent> customerEvents)
+        /// <param name="customerEvents">The customer events to validate.</param>
+        /// <returns>The collection of data quality errors found during validation.</returns>
+        public List<DataQualityError> Validity(List<CustomerEvent> customerEvents)
         {
-            throw new NotImplementedException();
+            foreach (var cEvent in customerEvents)
+            {
+                // only the count is relevant to validate as every other validation
+                // check is done against the database and the SQL scritp
+                if (cEvent.Count <= 0)
+                {
+                    _validityError = new DataQualityError(DateTime.Today, 1,
+                        $"ValidityError: CustomerEvent with a count of 0 at {cEvent.Id}");
+                    _dataQualityErrors.Add(_validityError);
+                }
+            }
+            return _dataQualityErrors;
         }
         #endregion
 

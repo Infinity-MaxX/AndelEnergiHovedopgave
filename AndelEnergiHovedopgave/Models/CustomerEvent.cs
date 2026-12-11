@@ -97,7 +97,7 @@ namespace AndelEnergiHovedopgave.Models
 
         public override string ToString()
         {
-            return $"Id: {Id}, DateOfEvent: {DateOfEvent}, ProductAreaId: {ProductAreaId}, CustomerTypeId: {CustomerTypeId}, EventTypeId: {EventTypeId} ,SalesChannelId: {SalesChannelId}, Count: {Count}";
+            return $"Id: {Id}, DateOfEvent: {DateOfEvent}, ProductAreaId: {ProductAreaId}, CustomerTypeId: {CustomerTypeId}, EventTypeId: {EventTypeId}, SalesChannelId: {SalesChannelId}, Count: {Count}";
         }
     }
 }

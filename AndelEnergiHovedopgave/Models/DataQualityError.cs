@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace AndelEnergiHovedopgave.Models
@@ -7,10 +8,14 @@ namespace AndelEnergiHovedopgave.Models
     public class DataQualityError
     {
         #region Properties
+        [NotNull]
         public int Id { get; set; }
+        [NotNull]
         public DateTime RegistrationDate { get; set; }
-        public int CustomerEventId { get; set; }
+        public int? CustomerEventId { get; set; }
+        [NotNull]
         public int SeverityId { get; set; }
+        [NotNull]
         public string ErrorType { get; set; }
         #endregion
 
@@ -24,10 +29,10 @@ namespace AndelEnergiHovedopgave.Models
             RegistrationDate = registrationDate;
         }
 
-        public DataQualityError(DateTime registrationDate, int customerEventId)
+        public DataQualityError(DateTime registrationDate, int severityId)
         {
             RegistrationDate = registrationDate;
-            CustomerEventId = customerEventId;
+            SeverityId = severityId;
         }
 
         public DataQualityError(DateTime registrationDate, int customerEventId, int severityId)
