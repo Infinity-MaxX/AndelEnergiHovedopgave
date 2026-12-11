@@ -55,8 +55,14 @@ namespace AndelEnergiHovedopgave.Services
         #endregion
 
         #region Helper Methods
-        // will be used for DataFreshness and Outlier, and to delete
-        // DataQualityErrors that exceed 12 months age limit
+        /// <summary>
+        /// Calculates the date limit by subtracting the specified number of months 
+        /// from today.
+        /// </summary>
+        /// <param name="months">The number of months to subtract.</param>
+        /// <returns>A <see cref="T:System.DateTime"/> representing the calculated date limit.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="months"/> 
+        /// is negative.</exception>
         private DateTime AgeLimit(int months)
         {
             if (months < 0)
@@ -67,14 +73,31 @@ namespace AndelEnergiHovedopgave.Services
             DateTime curentDate = DateTime.Today;
             DateTime ageLimit = curentDate.AddMonths(-months);
             return ageLimit;
+
+            // will be used for DataFreshness and Outlier, and to delete
+            // DataQualityErrors that exceed 12 months age limit
         }
 
+        /// <summary>
+        /// Calculates the starting index for the upper half of a collection.
+        /// </summary>
+        /// <param name="totalCount">The number of items in the collection.</param>
+        /// <returns>The midpoint index for an even count, or the index immediately 
+        /// after the midpoint for an odd count.</returns>
         private int GetUpperStartingPoint(int totalCount)
         {
             if (totalCount % 2 == 0) { return totalCount / 2; }
             else { return (totalCount / 2) + 1; }
         }
 
+        /// <summary>
+        /// Calculates the median of a contiguous range within a sorted list.
+        /// </summary>
+        /// <param name="sortedList">The sorted list containing the values.</param>
+        /// <param name="startingIndex">The starting position of the range.</param>
+        /// <param name="boundLimit">The number of values in the range.</param>
+        /// <returns>The median of the specified range.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when boundLimit is zero.</exception>
         private double Median(List<int> sortedList, int startingIndex, int boundLimit)
         {
             if (boundLimit == 0)
@@ -91,6 +114,11 @@ namespace AndelEnergiHovedopgave.Services
             else { return sortedList[startingIndex + (boundLimit / 2)]; }
         }
 
+        /// <summary>
+        /// Calculates the first, second, and third quartiles for customer event counts.
+        /// </summary>
+        /// <param name="customerEvents">The customer events containing the counts to analyze.</param>
+        /// <returns>A tuple containing the first quartile, median, and third quartile.</returns>
         private Tuple<double, double, double> Quartile(List<CustomerEvent> customerEvents)
         {
             int totalCount = customerEvents.Count;
