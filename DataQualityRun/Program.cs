@@ -4,7 +4,7 @@ using AndelEnergiHovedopgave.Interfaces;
 using AndelEnergiHovedopgave.Services;
 
 // DataFreshness testing
-IDataQualityTest dataQualityTest = new DataQualityTest();
+DataQualityTest dataQualityTest = new DataQualityTest();
 
 List<CustomerEvent> customerEventsDFSuccess = new List<CustomerEvent>();
 List<CustomerEvent> customerEventsDFFailure = new List<CustomerEvent>();
