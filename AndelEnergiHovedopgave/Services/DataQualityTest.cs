@@ -12,9 +12,7 @@ namespace AndelEnergiHovedopgave.Services
 {
     /// <summary>
     /// Provides methods for identifying data-quality issues in CustomerEvent
-    /// and logs them to the DataQualityError table. Tests are generalised so 
-    /// that basic functionality can be expanded upon through inheritance if
-    /// DQT is needed for several different classes or business cases.
+    /// and logs them to the DataQualityError table.
     /// </summary>
     public class DataQualityTest : IDataQualityTest
     {
@@ -357,6 +355,7 @@ namespace AndelEnergiHovedopgave.Services
             return _dataQualityErrors;
         }
         #endregion
+
         // Notes: Consistency is important when there are multiple data sources,
         // as it ensures that the data is consistent across all sources. However,
         // since this project only has ONE data source, it becomes UNNECESSARY
