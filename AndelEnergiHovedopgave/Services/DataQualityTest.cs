@@ -173,6 +173,25 @@ namespace AndelEnergiHovedopgave.Services
         }
 
         /// <summary>
+        /// Deletes data quality errors older than 12 months.
+        /// </summary>
+        public void DataExpiration()
+        {
+            // call on database
+            _dataQualityErrors = _dataErrorService.GetAll();
+
+            // a data quality error should be deleted after 12 months
+            DateTime ageLimit = AgeLimit(12);
+
+            foreach (var error in _dataQualityErrors)
+            {
+                DateTime latestDate = error.RegistrationDate;
+                if (latestDate >= ageLimit) { continue; }
+                else { _dataErrorService.Delete(error.Id); }
+            }
+        }
+
+        /// <summary>
         /// Checks customer events for null sales channel identifiers and records 
         /// completeness errors.
         /// </summary>
@@ -297,6 +316,24 @@ namespace AndelEnergiHovedopgave.Services
             // don't use DateTime.Today or DateTime.Now. they are not future proof as it
             // will only work once a month. if tests are once a month, then DateTime.Month
             // could work?
+        }
+
+        /// <summary>
+        /// Removes data quality errors older than 12 months.
+        /// </summary>
+        /// <param name="dataQualityErrors">The data quality errors to evaluate for 
+        /// expiration.</param>
+        public void DataExpiration(List<DataQualityError> dataQualityErrors)
+        {
+            // a data quality error should be deleted after 12 months
+            DateTime ageLimit = AgeLimit(12);
+
+            foreach (var error in dataQualityErrors)
+            {
+                DateTime latestDate = error.RegistrationDate;
+                if (latestDate >= ageLimit) { continue; }
+                else { _dataQualityErrors.Remove(error); }
+            }
         }
 
         /// <summary>

@@ -8,6 +8,7 @@ namespace AndelEnergiHovedopgave.Interfaces
     public interface IDataQualityTest
     {
         public bool DataFreshness();
+        public void DataExpiration();
         public void NullValues();
         public void Outlier();
         public void Validity();
