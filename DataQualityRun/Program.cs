@@ -5,6 +5,7 @@ using AndelEnergiHovedopgave.Services;
 
 // DataFreshness testing
 DataQualityTest dataQualityTest = new DataQualityTest();
+List<DataQualityError> dataQualityErrors = new List<DataQualityError>();
 
 List<CustomerEvent> customerEventsDFSuccess = new List<CustomerEvent>();
 List<CustomerEvent> customerEventsDFFailure = new List<CustomerEvent>();
@@ -98,4 +99,11 @@ Console.WriteLine();
 
 foreach (DataQualityError dataQualityError in dataQualityTest.Outlier(outlier))
     Console.WriteLine(dataQualityError);
+Console.WriteLine();
+
+Console.WriteLine("========= DATA EXPIRATION TESTING =========");
+foreach (DataQualityError error in dataQualityTest.DataExpiration(dataQualityErrors))
+    Console.WriteLine(error);
+Console.WriteLine();
+Console.WriteLine("The list contains the following data quality errors.");
 Console.WriteLine();

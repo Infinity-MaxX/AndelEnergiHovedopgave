@@ -26,11 +26,11 @@ namespace AndelEnergiHovedopgave.Services
         #endregion
 
         #region Instance Fields
-        private List<CustomerEvent> _customerEvents = new List<CustomerEvent>();
         private DataQualityError _dataFreshnessError;
         private DataQualityError _completenessError;
         private DataQualityError _outlier;
         private DataQualityError _validityError;
+        private List<CustomerEvent> _customerEvents = new List<CustomerEvent>();
         private List<DataQualityError> _dataQualityErrors = new List<DataQualityError>();
         #endregion
 
@@ -41,6 +41,12 @@ namespace AndelEnergiHovedopgave.Services
         {
             List<DataQualityError> _dataQualityErrors = new List<DataQualityError>();
             List<CustomerEvent> _customerEvents = new List<CustomerEvent>();
+        }
+
+        public DataQualityTest(List<CustomerEvent> customerEvents, List<DataQualityError> dataQualityErrors)
+        {
+            _customerEvents = customerEvents;
+            _dataQualityErrors = dataQualityErrors;
         }
 
         // parameterised constructor
@@ -186,8 +192,7 @@ namespace AndelEnergiHovedopgave.Services
             foreach (var error in _dataQualityErrors)
             {
                 DateTime latestDate = error.RegistrationDate;
-                if (latestDate >= ageLimit) { continue; }
-                else { _dataErrorService.Delete(error.Id); }
+                if (latestDate < ageLimit) { _dataErrorService.Delete(error.Id); }
             }
         }
 
@@ -323,7 +328,7 @@ namespace AndelEnergiHovedopgave.Services
         /// </summary>
         /// <param name="dataQualityErrors">The data quality errors to evaluate for 
         /// expiration.</param>
-        public void DataExpiration(List<DataQualityError> dataQualityErrors)
+        public List<DataQualityError> DataExpiration(List<DataQualityError> dataQualityErrors)
         {
             // a data quality error should be deleted after 12 months
             DateTime ageLimit = AgeLimit(12);
@@ -331,9 +336,9 @@ namespace AndelEnergiHovedopgave.Services
             foreach (var error in dataQualityErrors)
             {
                 DateTime latestDate = error.RegistrationDate;
-                if (latestDate >= ageLimit) { continue; }
-                else { _dataQualityErrors.Remove(error); }
+                if (latestDate < ageLimit) { dataQualityErrors.Remove(error); }
             }
+            return dataQualityErrors;
         }
 
         /// <summary>
