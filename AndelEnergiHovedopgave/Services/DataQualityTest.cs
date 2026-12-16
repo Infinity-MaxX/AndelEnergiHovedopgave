@@ -239,10 +239,11 @@ namespace AndelEnergiHovedopgave.Services
             double upperLimit = quartileThree + 1.5 * iqr;
 
             DateTime ageLimit = AgeLimit(1);
+            DateTime referenceLimit = AgeLimit(36);
 
             foreach (var customer in _customerEvents)
             {
-                if (customer.DateOfEvent >= ageLimit)
+                if (customer.DateOfEvent >= ageLimit && customer.DateOfEvent >= referenceLimit)
                 {    
                     if (customer.Count < lowerLimit || customer.Count > upperLimit)
                     {
