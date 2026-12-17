@@ -227,24 +227,31 @@ namespace AndelEnergiHovedopgave.Services
         /// </summary>
         /// <remarks>Values outside 1.5 times the interquartile range are considered 
         /// outliers. Only events from the last year are evaluated.</remarks>
-        public virtual void Outlier()
+        public void Outlier()
         {
             _customerEvents = _customerService.GetAll();
+            DateTime referenceLimit = AgeLimit(36);
+            List<CustomerEvent> delimitedCustomerEvents = new List<CustomerEvent>();
+            //List<CustomerEvent> delimitedCustomerEventssss = _customerEvents.Select(x => x.DateOfEvent >= referenceLimit).ToList();
 
-            double quartileOne = Quartile(_customerEvents).Item1;
-            double quartileThree = Quartile(_customerEvents).Item3;
+            foreach (var customer in _customerEvents)
+            {
+                if (customer.DateOfEvent >= referenceLimit)
+                { delimitedCustomerEvents.Add(customer); }
+            }
+
+            double quartileOne = Quartile(delimitedCustomerEvents).Item1;
+            double quartileThree = Quartile(delimitedCustomerEvents).Item3;
             double iqr = quartileThree - quartileOne;
 
             double lowerLimit = quartileOne - 1.5 * iqr;
             double upperLimit = quartileThree + 1.5 * iqr;
 
             DateTime ageLimit = AgeLimit(1);
-            DateTime referenceLimit = AgeLimit(36);
-
-            foreach (var customer in _customerEvents)
+            foreach (var customer in delimitedCustomerEvents)
             {
-                if (customer.DateOfEvent >= ageLimit && customer.DateOfEvent >= referenceLimit)
-                {    
+                if (customer.DateOfEvent >= ageLimit)
+                {
                     if (customer.Count < lowerLimit || customer.Count > upperLimit)
                     {
                         _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
@@ -380,16 +387,24 @@ namespace AndelEnergiHovedopgave.Services
             // real phenomenon or a DATA QUALITY ERROR. from there, treat the outlier. the
             // right treatment depends on the cause of the outlier and the goal of the analysis.
             // treatments are usually: removal, capping, transformation, or retention.
-            DateTime ageLimit = AgeLimit(1);
+            DateTime referenceLimit = AgeLimit(36);
+            List<CustomerEvent> delimitedCustomerEvents = new List<CustomerEvent>();
 
-            double quartileOne = Quartile(customerEvents).Item1;
-            double quartileThree = Quartile(customerEvents).Item3;
+            foreach (var customer in customerEvents)
+            {
+                if (customer.DateOfEvent >= referenceLimit)
+                { delimitedCustomerEvents.Add(customer); }
+            }
+
+            double quartileOne = Quartile(delimitedCustomerEvents).Item1;
+            double quartileThree = Quartile(delimitedCustomerEvents).Item3;
             double iqr = quartileThree - quartileOne;
 
             double lowerLimit = quartileOne - 1.5 * iqr;
             double upperLimit = quartileThree + 1.5 * iqr;
 
-            foreach (var customer in customerEvents)
+            DateTime ageLimit = AgeLimit(1);
+            foreach (var customer in delimitedCustomerEvents)
             {
                 DateTime latestDate = customer.DateOfEvent;
                 if (latestDate >= ageLimit)
@@ -441,7 +456,7 @@ namespace AndelEnergiHovedopgave.Services
         // Notes: Accuracy is important to ensure that the data is correct and
         // free from errors. This can be achieved through a STATISTICAL MODEL that
         // checks for outliers and other anomalies in the data. If any errors are
-        // found,they should be LOGGED AND REPORTED to the appropriate parties for
+        // found, they should be LOGGED AND REPORTED to the appropriate parties for
         // correction.
 
         // Notes: Completeness is important to ensure that all required data is
