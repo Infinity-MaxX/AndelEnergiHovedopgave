@@ -8,7 +8,7 @@ var connectionStringName = builder.Environment.IsDevelopment() ? "TestDatabase" 
 
 // Load User Secrets only for local Production-mode testing.
 // Real deployments should get secrets from their hosting platform.
-if (builder.Environment.IsEnvironment("LocalProduction"))
+if (builder.Environment.IsProduction())
 {
     builder.Configuration.AddUserSecrets<Program>();
 }
