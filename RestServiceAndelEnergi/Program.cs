@@ -6,6 +6,18 @@ var builder = WebApplication.CreateBuilder(args);
 // Apply the connection strings
 var connectionStringName = builder.Environment.IsDevelopment() ? "TestDatabase" : "Database";
 
+Console.WriteLine("========== DATABASE DEBUG ==========");
+
+Console.WriteLine(
+    $"Environment: {builder.Environment.EnvironmentName}"
+);
+
+Console.WriteLine(
+    $"Connection string name: {connectionStringName}"
+);
+
+Console.WriteLine("====================================");
+
 var connectionString = builder.Configuration.GetConnectionString(connectionStringName)
     ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' is not configured.");
 
