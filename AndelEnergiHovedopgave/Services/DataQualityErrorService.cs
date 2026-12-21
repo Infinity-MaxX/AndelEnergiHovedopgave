@@ -201,11 +201,12 @@ namespace AndelEnergiHovedopgave.Services
                     MySqlDataReader reader = command.ExecuteReader();
                     if (reader.Read())
                     {
+                        int foundId = reader.GetInt32(0);
                         DateTime registrationDate = reader.GetDateTime(1);
                         int customerEventId = reader.GetInt32(2);
                         int severityId = reader.GetInt32(3);
                         string errorType = reader.GetString(4);
-                        error = new DataQualityError(id, registrationDate, customerEventId, severityId, errorType);
+                        error = new DataQualityError(foundId, registrationDate, customerEventId, severityId, errorType);
                     }
                     reader.Close();
                 }
@@ -240,7 +241,8 @@ namespace AndelEnergiHovedopgave.Services
                         DateTime registrationDate = reader.GetDateTime(1);
                         int customerEventId = reader.GetInt32(2);
                         int severityId = reader.GetInt32(3);
-                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, severityId, type);
+                        string errorType = reader.GetString(4);
+                        DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, severityId, errorType);
                         errorsByType.Add(error);
                     }
                     reader.Close();

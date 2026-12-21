@@ -9,6 +9,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <PackageReference Include="Numerics.NET" Version="10.10.0" />
+    <PackageReference Include="Numerics.NET.Core" Version="10.10.0" />
 	<PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
   </ItemGroup>
 
