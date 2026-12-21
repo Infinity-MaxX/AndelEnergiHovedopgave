@@ -16,10 +16,12 @@ function StatisticsLineChart(){
     });
 
     if(gaIsFetching||chIsFetching){
-        return <div>Loading;</div>
+        return <div>Indlæser...</div>
     }
     if(gaError||chError){
-        return <div>Error: {error}</div>
+        return <div>Error: {gaError}</div>
+    }if(chError){
+        return <div>Error: {chError}</div>
     }
     return (
         <div className="flow_chart_collection">

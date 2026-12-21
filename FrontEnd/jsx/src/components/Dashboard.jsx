@@ -15,7 +15,7 @@ function Dashboard() {
             <div className="dashboard_navbar">
                 <button 
                     className={activeView === "statistics" ? "dashboard_tab active" : ""}
-                    onClick={() => setActiveView("statistics")}>Statestik
+                    onClick={() => setActiveView("statistics")}>Statistik
                 </button>
                 <button 
                     className={activeView === "qualityErrors" ? "dashboard_tab active" : ""}
