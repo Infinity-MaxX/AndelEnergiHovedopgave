@@ -206,6 +206,7 @@ namespace AndelEnergiHovedopgave.Services
                 // only SalesChannelId is allowed to be nullable, so check only that
                 if (cEvent.SalesChannelId is null)
                 {
+                    Console.WriteLine($"Null fount: {cEvent.Id}");
                     _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
                         $"CompletenessError: Null value registered in {cEvent.Id}");
                     _dataErrorService.Insert(_completenessError);
@@ -249,7 +250,7 @@ namespace AndelEnergiHovedopgave.Services
                     {
                         _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
                             $"OutlierError: Outlier registered at {customer.Id}");
-                        _dataQualityErrors.Add(_outlier);
+                        _dataErrorService.Insert(_outlier);
                     }
                 }
             }
@@ -264,10 +265,11 @@ namespace AndelEnergiHovedopgave.Services
             {
                 // only the count is relevant to validate as every other validation
                 // check is done against the database and the SQL scritp
-                if (cEvent.Count <= 0)
+                if ((cEvent.OriginalEventType=="GA" && cEvent.Count <= 0)|| 
+                    (cEvent.OriginalEventType == "CH" && cEvent.Count > 0))
                 {
-                    _validityError = new DataQualityError(DateTime.Today, 1,
-                        $"ValidityError: CustomerEvent with a count of 0 at {cEvent.Id}");
+                    _validityError = new DataQualityError(DateTime.Today,cEvent.Id, 1,
+                        $"ValidityError: CustomerEvent with invalid count for eventType{cEvent.OriginalCustomerType} at {cEvent.Id}");
                     _dataErrorService.Insert(_validityError);
                 }
             }
@@ -355,7 +357,7 @@ namespace AndelEnergiHovedopgave.Services
                 {
                     _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
                         $"CompletenessError: Null value registered in {cEvent.Id}");
-                    _dataQualityErrors.Add(_completenessError);
+                    _dataErrorService.Insert(_completenessError);
                 }
                 // OrignalEventReason and OriginalEventType are technically nullable but
                 // are unimportant, and so tests are unnecessary for those properties

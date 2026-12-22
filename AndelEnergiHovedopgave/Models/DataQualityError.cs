@@ -35,7 +35,7 @@ namespace AndelEnergiHovedopgave.Models
             SeverityId = severityId;
         }
 
-        public DataQualityError(DateTime registrationDate, int customerEventId, int severityId)
+        public DataQualityError(DateTime registrationDate, int? customerEventId, int severityId)
         {
             RegistrationDate = registrationDate;
             CustomerEventId = customerEventId;
@@ -48,7 +48,7 @@ namespace AndelEnergiHovedopgave.Models
             ErrorType = errorType;
         }
 
-        public DataQualityError(DateTime registrationDate, int customerEventId, int severityId, string errorType)
+        public DataQualityError(DateTime registrationDate, int? customerEventId, int severityId, string errorType)
         {
             RegistrationDate = registrationDate;
             CustomerEventId = customerEventId;
@@ -56,7 +56,7 @@ namespace AndelEnergiHovedopgave.Models
             ErrorType = errorType;
         }
 
-        public DataQualityError(int id, DateTime registrationDate, int customerEventId, int severityId, string errorType)
+        public DataQualityError(int id, DateTime registrationDate, int? customerEventId, int severityId, string errorType)
         {
             Id = id;
             RegistrationDate = registrationDate;

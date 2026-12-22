@@ -22,7 +22,6 @@ namespace AndelEnergiHovedopgave.Models
         [JsonPropertyName("ProductAreaId")]
         public int ProductAreaId { get; set; }
 
-        [NotNull]
         [JsonPropertyName("SalesChannelId")]
         public int? SalesChannelId { get; set; }
         
@@ -52,6 +51,16 @@ namespace AndelEnergiHovedopgave.Models
             
         }
 
+        /// <summary>
+        /// Initializes a customer event, used when creating a new CustomerEvent.
+        /// </summary>
+        /// <param name="dateOfEvent">The date of the event.</param>
+        /// <param name="productAreaId">The identifier of the product area.</param>
+        /// <param name="customerTypeId">The identifier of the customer type.</param>
+        /// <param name="eventTypeId">The identifier of the event type.</param>
+        /// <param name="salesChannelId">The identifier of the sales channel, or 0 when not specified.</param>
+        /// <param name="eventReason">The identifier of the event reason.</param>
+        /// <param name="count">The number of customer events.</param>
         public CustomerEvent(DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int? salesChannelId, int eventReason, int count)
         {
             DateOfEvent = dateOfEvent;
@@ -62,6 +71,19 @@ namespace AndelEnergiHovedopgave.Models
             EventReasonId = eventReason;
             Count = count;
         }
+
+        /// <summary>
+        /// Initializes a new customer event. Used when retriving a CustomerEvent from the database
+        /// It preserves a potential null value for saleschannel.
+        /// </summary>
+        /// <param name="id">The customer event identifier.</param>
+        /// <param name="dateOfEvent">The date on which the event occurred.</param>
+        /// <param name="productAreaId">The identifier of the product area.</param>
+        /// <param name="customerTypeId">The identifier of the customer type.</param>
+        /// <param name="eventTypeId">The identifier of the event type.</param>
+        /// <param name="salesChannelId">The identifier of the sales channel, or <see langword="null"/> if none applies.</param>
+        /// <param name="eventReason">The identifier of the event reason.</param>
+        /// <param name="count">The number of occurrences associated with the event.</param>
         public CustomerEvent(int id, DateTime dateOfEvent, int productAreaId, int customerTypeId, int eventTypeId, int? salesChannelId, int eventReason, int count)
         {
             Id = id;
@@ -69,7 +91,7 @@ namespace AndelEnergiHovedopgave.Models
             ProductAreaId = productAreaId;
             CustomerTypeId = customerTypeId;
             EventTypeId = eventTypeId;
-            SalesChannelId = salesChannelId ?? 0;
+            SalesChannelId = salesChannelId;
             EventReasonId = eventReason;
             Count = count;
         }

@@ -129,7 +129,7 @@ namespace AndelEnergiHovedopgave.Services
                     {
                         int id = reader.GetInt32(0);
                         DateTime registrationDate = reader.GetDateTime(1);
-                        int customerEventId = reader.GetInt32(2);
+                        int? customerEventId = reader.IsDBNull(2)? null: reader.GetInt32(2);
                         int severityId = reader.GetInt32(3);
                         string errorType = reader.GetString(4);
                         DataQualityError error = new DataQualityError(id, registrationDate, customerEventId, severityId, errorType);
