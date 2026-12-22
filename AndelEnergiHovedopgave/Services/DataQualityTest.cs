@@ -57,6 +57,9 @@ namespace AndelEnergiHovedopgave.Services
                 ?? throw new ArgumentNullException(nameof(connectionString));
             _customerService = new CustomerEventService(_connectionString);
             _dataErrorService = new DataQualityErrorService(_connectionString);
+
+            _customerEvents = _customerService.GetAll();
+            _dataQualityErrors = _dataErrorService.GetAll();
         }
         #endregion
 
