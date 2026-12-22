@@ -248,7 +248,7 @@ namespace AndelEnergiHovedopgave.Services
                 {
                     if (customer.Count < lowerLimit || customer.Count > upperLimit)
                     {
-                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
+                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 3,
                             $"OutlierError: Outlier registered at {customer.Id}");
                         _dataErrorService.Insert(_outlier);
                     }
@@ -268,7 +268,7 @@ namespace AndelEnergiHovedopgave.Services
                 if ((cEvent.OriginalEventType=="GA" && cEvent.Count <= 0)|| 
                     (cEvent.OriginalEventType == "CH" && cEvent.Count > 0))
                 {
-                    _validityError = new DataQualityError(DateTime.Today,cEvent.Id, 1,
+                    _validityError = new DataQualityError(DateTime.Today,cEvent.Id, 2,
                         $"ValidityError: CustomerEvent with invalid count for eventType{cEvent.OriginalCustomerType} at {cEvent.Id}");
                     _dataErrorService.Insert(_validityError);
                 }
