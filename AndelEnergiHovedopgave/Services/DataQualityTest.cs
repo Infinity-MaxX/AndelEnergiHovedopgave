@@ -161,9 +161,6 @@ namespace AndelEnergiHovedopgave.Services
         /// limit; otherwise, <see langword="false"/>.</returns>
         public bool DataFreshness()
         {
-            // call on database service
-            _customerEvents = _customerService.GetAll();
-
             DateTime ageLimit = AgeLimit(1);
 
             // there exists AT LEAST one fresh entry
@@ -186,9 +183,6 @@ namespace AndelEnergiHovedopgave.Services
         /// </summary>
         public void DataExpiration()
         {
-            // call on database
-            _dataQualityErrors = _dataErrorService.GetAll();
-
             // a data quality error should be deleted after 12 months
             DateTime ageLimit = AgeLimit(12);
 
@@ -207,9 +201,6 @@ namespace AndelEnergiHovedopgave.Services
         /// other properties are ignored as they are non-nullable.</remarks>
         public void NullValues()
         {
-            // call on database service
-            _customerEvents = _customerService.GetAll();
-
             foreach (var cEvent in _customerEvents)
             {
                 // only SalesChannelId is allowed to be nullable, so check only that
@@ -232,7 +223,6 @@ namespace AndelEnergiHovedopgave.Services
         /// outliers. Only events from the last year are evaluated.</remarks>
         public void Outlier()
         {
-            _customerEvents = _customerService.GetAll();
             DateTime referenceLimit = AgeLimit(36);
             List<CustomerEvent> delimitedCustomerEvents = new List<CustomerEvent>();
             //List<CustomerEvent> delimitedCustomerEventssss = _customerEvents.Select(x => x.DateOfEvent >= referenceLimit).ToList();
@@ -270,9 +260,6 @@ namespace AndelEnergiHovedopgave.Services
         /// </summary>
         public void Validity()
         {
-            // call on database service
-            _customerEvents = _customerService.GetAll();
-
             foreach (var cEvent in _customerEvents)
             {
                 // only the count is relevant to validate as every other validation
