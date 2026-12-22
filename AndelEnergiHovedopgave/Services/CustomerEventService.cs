@@ -63,15 +63,15 @@ namespace AndelEnergiHovedopgave.Services
                                 int productAreaId = reader.GetInt32(2);
                                 int customerTypeId = reader.GetInt32(3);
                                 int eventTypeId = reader.GetInt32(4);
-                                int salesChannelId = reader.GetInt32(5);
+                                int? salesChannelId = reader.IsDBNull(5)? null : reader.GetInt32(5);
                                 int eventReasonId = reader.GetInt32(6);
                                 int count = reader.GetInt32(7);
                                 CustomerEvent foundEvent = new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
                                 foundEvent.OriginalEventReason = _eventReasonService.GetById(eventReasonId).Reason;
                                 foundEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
                                 foundEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
-                                foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
-                                foundEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
+                                foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type ;
+                                foundEvent.OriginalSalesChannel = salesChannelId.HasValue ? _salesChannelService.GetById(salesChannelId.Value).Channel: null;
 
                                 customerEvents.Add(foundEvent);
 
@@ -112,7 +112,7 @@ namespace AndelEnergiHovedopgave.Services
                             int productAreaId = reader.GetInt32(2);
                             int customerTypeId = reader.GetInt32(3);
                             int eventTypeId = reader.GetInt32(4);
-                            int salesChannelId = reader.GetInt32(5);
+                            int? salesChannelId = reader.IsDBNull(5) ? null : reader.GetInt32(5);
                             int eventReasonId = reader.GetInt32(6);
                             int count = reader.GetInt32(7);
                             customerEvents.Add(new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId,eventTypeId, salesChannelId, eventReasonId, count));
@@ -151,7 +151,7 @@ namespace AndelEnergiHovedopgave.Services
                             int productAreaId = reader.GetInt32(2);
                             int customerTypeId = reader.GetInt32(3);
                             int eventTypeId = reader.GetInt32(4);
-                            int salesChannelId = reader.GetInt32(5);
+                            int? salesChannelId = reader.IsDBNull(5) ? null : reader.GetInt32(5);
                             int eventReasonId = reader.GetInt32(6);
                             int count = reader.GetInt32(7);
                             customerEvents.Add(new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count));
@@ -189,7 +189,7 @@ namespace AndelEnergiHovedopgave.Services
                             int productAreaId = reader.GetInt32(2);
                             int customerTypeId = reader.GetInt32(3);
                             int eventTypeId = reader.GetInt32(4);
-                            int salesChannelId = reader.GetInt32(5);
+                            int? salesChannelId = reader.IsDBNull(5) ? null : reader.GetInt32(5);
                             int eventReasonId = reader.GetInt32(6);
                             int count = reader.GetInt32(7);
                             customerEvents.Add(new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count));
@@ -228,7 +228,7 @@ namespace AndelEnergiHovedopgave.Services
                             int productAreaId = reader.GetInt32(2);
                             int customerTypeId = reader.GetInt32(3);
                             int eventTypeId = reader.GetInt32(4);
-                            int salesChannelId = reader.GetInt32(5);
+                            int? salesChannelId = reader.IsDBNull(5) ? null : reader.GetInt32(5);
                             int eventReasonId = reader.GetInt32(6);
                             int count = reader.GetInt32(7);
                             foundCustomerEvent = new CustomerEvent(foundId, dateOfEvent,productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
@@ -236,7 +236,7 @@ namespace AndelEnergiHovedopgave.Services
                             foundCustomerEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
                             foundCustomerEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
                             foundCustomerEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
-                            foundCustomerEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
+                            foundCustomerEvent.OriginalSalesChannel = salesChannelId.HasValue ? _salesChannelService.GetById(salesChannelId.Value).Channel : null;
                         }
                     }
                 }
@@ -272,7 +272,7 @@ namespace AndelEnergiHovedopgave.Services
                             int productAreaId = reader.GetInt32(2);
                             int customerTypeId = reader.GetInt32(3);
                             int eventTypeId = reader.GetInt32(4);
-                            int salesChannelId = reader.GetInt32(5);
+                            int? salesChannelId = reader.IsDBNull(5) ? null : reader.GetInt32(5);
                             int eventReasonId = reader.GetInt32(6);
                             int count = reader.GetInt32(7);
                             CustomerEvent foundEvent= new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
@@ -280,7 +280,7 @@ namespace AndelEnergiHovedopgave.Services
                             foundEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
                             foundEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
                             foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
-                            foundEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
+                            foundEvent.OriginalSalesChannel = salesChannelId.HasValue ? _salesChannelService.GetById(salesChannelId.Value).Channel : null;
                             customerEvents.Add(foundEvent);
 
                         }
@@ -318,7 +318,7 @@ namespace AndelEnergiHovedopgave.Services
                             int productAreaId = reader.GetInt32(2);
                             int customerTypeId = reader.GetInt32(3);
                             int eventTypeId = reader.GetInt32(4);
-                            int salesChannelId = reader.GetInt32(5);
+                            int? salesChannelId = reader.IsDBNull(5) ? null : reader.GetInt32(5);
                             int eventReasonId = reader.GetInt32(6);
                             int count = reader.GetInt32(7);
                             CustomerEvent foundEvent = new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
@@ -326,7 +326,7 @@ namespace AndelEnergiHovedopgave.Services
                             foundEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
                             foundEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
                             foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
-                            foundEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
+                            foundEvent.OriginalSalesChannel = salesChannelId.HasValue ? _salesChannelService.GetById(salesChannelId.Value).Channel : null;
                             customerEvents.Add(foundEvent);
                         }
                     }
@@ -402,7 +402,7 @@ namespace AndelEnergiHovedopgave.Services
                         int productAreaId = reader.GetInt32(2);
                         int customerTypeId = reader.GetInt32(3);
                         int eventTypeId = reader.GetInt32(4);
-                        int salesChannelId = reader.GetInt32(5);
+                        int? salesChannelId = reader.IsDBNull(5) ? null : reader.GetInt32(5);
                         int eventReasonId = reader.GetInt32(6);
                         int count = reader.GetInt32(7);
                         CustomerEvent foundEvent = new CustomerEvent(id, dateOfEvent, productAreaId, customerTypeId, eventTypeId, salesChannelId, eventReasonId, count);
@@ -410,7 +410,7 @@ namespace AndelEnergiHovedopgave.Services
                         foundEvent.OriginalEventType = _eventTypeService.GetById(eventTypeId).Type;
                         foundEvent.OriginalProductArea = _productAreaService.GetById(productAreaId).Area;
                         foundEvent.OriginalCustomerType = _customerTypeService.GetById(customerTypeId).Type;
-                        foundEvent.OriginalSalesChannel = _salesChannelService.GetById(salesChannelId).Channel;
+                        foundEvent.OriginalSalesChannel = salesChannelId.HasValue ? _salesChannelService.GetById(salesChannelId.Value).Channel : null;
                         customerEvents.Add(foundEvent);
                     }
 

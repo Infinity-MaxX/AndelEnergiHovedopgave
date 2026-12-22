@@ -54,7 +54,7 @@
 /* CSS for error information grid layout */
 .error_information {
     display: grid;
-    grid-template-columns: 300px 180px 280px 130px;
+        grid-template-columns: minmax(0, 2fr) minmax(130px, 1fr) minmax(150px, 1fr) 30px;
     align-items: center;
     gap: 24px;
     height: 50px;
