@@ -118,14 +118,14 @@ try
 
     Console.WriteLine("DataQualityTest created successfully");
 
-    //dqt.DataFreshness();
-    //Console.WriteLine("Done: Freshness");
+    dqt.DataFreshness();
+    Console.WriteLine("Done: Freshness");
 
-    //dqt.Validity();
-    //Console.WriteLine("Done: Validity");
+    dqt.Validity();
+    Console.WriteLine("Done: Validity");
 
-    //dqt.Outlier();
-    //Console.WriteLine("Done: Outlier");
+    dqt.Outlier();
+    Console.WriteLine("Done: Outlier");
 
     dqt.NullValues();
     Console.WriteLine("Done: NullValues");

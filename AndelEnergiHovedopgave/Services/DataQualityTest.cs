@@ -357,7 +357,7 @@ namespace AndelEnergiHovedopgave.Services
                 {
                     _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
                         $"CompletenessError: Null value registered in {cEvent.Id}");
-                    _dataErrorService.Insert(_completenessError);
+                    _dataQualityErrors.Add(_completenessError);
                 }
                 // OrignalEventReason and OriginalEventType are technically nullable but
                 // are unimportant, and so tests are unnecessary for those properties
