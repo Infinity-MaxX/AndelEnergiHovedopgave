@@ -206,8 +206,8 @@ namespace AndelEnergiHovedopgave.Services
                 // only SalesChannelId is allowed to be nullable, so check only that
                 if (cEvent.SalesChannelId is null)
                 {
-                    Console.WriteLine($"Null fount: {cEvent.Id}");
-                    _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
+                    Console.WriteLine($"Null found: {cEvent.Id}");
+                    _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 3,
                         $"CompletenessError: Null value registered in {cEvent.Id}");
                     _dataErrorService.Insert(_completenessError);
                 }
@@ -248,7 +248,7 @@ namespace AndelEnergiHovedopgave.Services
                 {
                     if (customer.Count < lowerLimit || customer.Count > upperLimit)
                     {
-                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 3,
+                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 2,
                             $"OutlierError: Outlier registered at {customer.Id}");
                         _dataErrorService.Insert(_outlier);
                     }
@@ -265,22 +265,18 @@ namespace AndelEnergiHovedopgave.Services
             {
                 // only the count is relevant to validate as every other validation
                 // check is done against the database and the SQL scritp
-                if ((cEvent.OriginalEventType =="GA" && cEvent.Count <= 0)|| 
+                if ((cEvent.OriginalEventType == "GA" && cEvent.Count <= 0)|| 
                     (cEvent.OriginalEventType == "CH" && cEvent.Count > 0))
                 {
-                    _validityError = new DataQualityError(DateTime.Today,cEvent.Id, 2,
-                        $"ValidityError: CustomerEvent with invalid count for eventType{cEvent.OriginalCustomerType} at {cEvent.Id}");
+                    _validityError = new DataQualityError(DateTime.Today, cEvent.Id, 2,
+                        $"ValidityError: CustomerEvent with invalid count for eventType {cEvent.OriginalCustomerType} at {cEvent.Id}");
                     _dataErrorService.Insert(_validityError);
                 }
             }
         }
         #endregion
 
-        // provide an overload methods for the test. one set for testing, one
-        // set for internal use against the database. the tests will take a
-        // single parameter, the internal usage will take none
-
-        #region Methods adjusted for testing
+        #region List version of methods, used to test the logic and functionalities
         /// <summary>
         /// Determines whether at least one customer event is within the configured
         /// freshness limit.
@@ -320,7 +316,7 @@ namespace AndelEnergiHovedopgave.Services
 
             // don't use DateTime.Today or DateTime.Now. they are not future proof as it
             // will only work once a month. if tests are once a month, then DateTime.Month
-            // could work?
+            // could work
         }
 
         /// <summary>
@@ -355,7 +351,7 @@ namespace AndelEnergiHovedopgave.Services
                 // only SalesChannelId is allowed to be nullable, so check only that
                 if (cEvent.SalesChannelId is null)
                 {
-                    _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
+                    _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 3,
                         $"CompletenessError: Null value registered in {cEvent.Id}");
                     _dataQualityErrors.Add(_completenessError);
                 }
@@ -403,7 +399,7 @@ namespace AndelEnergiHovedopgave.Services
                 {
                     if (customer.Count < lowerLimit || customer.Count > upperLimit)
                     {
-                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 1,
+                        _outlier = new DataQualityError(DateTime.Today, customer.Id, 2,
                             $"OutlierError: Outlier registered at {customer.Id}");
                         _dataQualityErrors.Add(_outlier);
                     }
@@ -423,49 +419,16 @@ namespace AndelEnergiHovedopgave.Services
             {
                 // only the count is relevant to validate as every other validation
                 // check is done against the database and the SQL scritp
-                if (cEvent.Count <= 0)
+                if ((cEvent.OriginalEventType == "GA" && cEvent.Count <= 0) ||
+                    (cEvent.OriginalEventType == "CH" && cEvent.Count > 0))
                 {
-                    _validityError = new DataQualityError(DateTime.Today, 1,
-                        $"ValidityError: CustomerEvent with a count of 0 at {cEvent.Id}");
+                    _validityError = new DataQualityError(DateTime.Today, 2,
+                        $"ValidityError: CustomerEvent with invalid count for eventType {cEvent.OriginalCustomerType} at {cEvent.Id}");
                     _dataQualityErrors.Add(_validityError);
                 }
             }
             return _dataQualityErrors;
         }
         #endregion
-
-        // Notes: Consistency is important when there are multiple data sources,
-        // as it ensures that the data is consistent across all sources. However,
-        // since this project only has ONE data source, it becomes UNNECESSARY
-        // and IRRELEVANT to implement consistency checks.
-
-        // Notes: Uniqueness is ACCOUNTED FOR through the database itself, using
-        // both Primary Key and Unique keys to ensure that no duplicates are
-        // allowed. This is a good way to ensure that the data is unique, as it
-        // is enforced at the database level. Therefore, NO FURTHER FUNCTIONALITY
-        // is needed for Uniqueness.
-
-        // Notes: Accuracy is important to ensure that the data is correct and
-        // free from errors. This can be achieved through a STATISTICAL MODEL that
-        // checks for outliers and other anomalies in the data. If any errors are
-        // found, they should be LOGGED AND REPORTED to the appropriate parties for
-        // correction.
-
-        // Notes: Completeness is important to ensure that all required data is
-        // present. NULL values would need to be CHECKED FOR IN EACH COLUMN in the
-        // database, especially after every update and freshness of the dataset.
-
-        // Notes: Timelessness, or Data Freshness, is especially important for
-        // the CustomerEvent table, as it is used to track the customer's energy
-        // consumption over time. If the data is not fresh, it can lead to
-        // incorrect billing and other issues. Therefore, it is important to
-        // ensure that the data is up-to-date and accurate, and functionality
-        // needs to be implemented that TRACKS WHEN THE LAST TIME THE DATASET WAS
-        // UPDATED. If it is not up-to-date, then the system should SEND AN ERROR
-        // WARNING.
-
-        // Notes: Validity can be used to check for system conformity, fx check
-        // if the CustomerType is 'GA' XOR 'CH' as no other type is supported by
-        // the system. If the CustomerType is neither or both, then it is invalid.
     }
 }
