@@ -206,7 +206,7 @@ namespace AndelEnergiHovedopgave.Services
                 // only SalesChannelId is allowed to be nullable, so check only that
                 if (cEvent.SalesChannelId is null)
                 {
-                    Console.WriteLine($"Null fount: {cEvent.Id}");
+                    Console.WriteLine($"Null found: {cEvent.Id}");
                     _completenessError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
                         $"CompletenessError: Null value registered in {cEvent.Id}");
                     _dataErrorService.Insert(_completenessError);
@@ -269,7 +269,7 @@ namespace AndelEnergiHovedopgave.Services
                     (cEvent.OriginalEventType == "CH" && cEvent.Count > 0))
                 {
                     _validityError = new DataQualityError(DateTime.Today, cEvent.Id, 1,
-                        $"ValidityError: CustomerEvent with invalid count for eventType{cEvent.OriginalCustomerType} at {cEvent.Id}");
+                        $"ValidityError: CustomerEvent with invalid count for eventType {cEvent.OriginalCustomerType} at {cEvent.Id}");
                     _dataErrorService.Insert(_validityError);
                 }
             }
