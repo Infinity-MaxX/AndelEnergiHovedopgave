@@ -79,8 +79,8 @@ namespace AndelEnergiHovedopgave.Services
                 throw new ArgumentOutOfRangeException("Limit must be positive.");
             }
 
-            DateTime curentDate = DateTime.Today;
-            DateTime ageLimit = curentDate.AddMonths(-months);
+            DateTime currentDate = DateTime.Today;
+            DateTime ageLimit = currentDate.AddMonths(-months);
             return ageLimit;
 
             // will be used for DataFreshness and Outlier, and to delete
@@ -265,7 +265,7 @@ namespace AndelEnergiHovedopgave.Services
             {
                 // only the count is relevant to validate as every other validation
                 // check is done against the database and the SQL scritp
-                if ((cEvent.OriginalEventType == "GA" && cEvent.Count <= 0)|| 
+                if ((cEvent.OriginalEventType == "GA" && cEvent.Count <= 0) || 
                     (cEvent.OriginalEventType == "CH" && cEvent.Count > 0))
                 {
                     _validityError = new DataQualityError(DateTime.Today, cEvent.Id, 2,
